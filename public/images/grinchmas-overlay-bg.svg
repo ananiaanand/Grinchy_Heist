@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420">
+  <defs>
+    <!-- Mischievous Green Goblin Face with Santa Hat -->
+    <g id="grinchFace">
+      <!-- Neck fluff & face -->
+      <path d="M -38,6 C -42,-16 -24,-34 0,-34 C 24,-34 42,-16 38,6 C 46,16 38,28 24,34 C 10,40 -10,40 -24,34 C -38,28 -46,16 -38,6 Z"
+            fill="#84bd32" stroke="#101812" stroke-width="3.2" stroke-linejoin="round" />
+      <!-- Ears/cheek tufts -->
+      <path d="M -37,10 Q -47,15 -39,23" fill="#84bd32" stroke="#101812" stroke-width="2.6" stroke-linecap="round" />
+      <path d="M 37,10 Q 47,15 39,23" fill="#84bd32" stroke="#101812" stroke-width="2.6" stroke-linecap="round" />
+      <!-- Cheek dimples & wide mischievous smile -->
+      <path d="M -29,12 Q 0,34 29,12" fill="none" stroke="#101812" stroke-width="2.8" stroke-linecap="round" />
+      <path d="M -32,8 Q -27,12 -28,17" fill="none" stroke="#101812" stroke-width="2.2" stroke-linecap="round" />
+      <path d="M 32,8 Q 27,12 28,17" fill="none" stroke="#101812" stroke-width="2.2" stroke-linecap="round" />
+      <!-- Nose -->
+      <ellipse cx="0" cy="7" rx="5.5" ry="3.8" fill="#6b9e22" stroke="#101812" stroke-width="2.2" />
+      <!-- Arched Grinchy Brows & Yellow Eyes -->
+      <ellipse cx="-12" cy="-5" rx="6.5" ry="4.5" fill="#fef08a" stroke="#101812" stroke-width="2" />
+      <ellipse cx="12" cy="-5" rx="6.5" ry="4.5" fill="#fef08a" stroke="#101812" stroke-width="2" />
+      <circle cx="-11" cy="-5" r="2.6" fill="#101812" />
+      <circle cx="11" cy="-5" r="2.6" fill="#101812" />
+      <path d="M -22,-13 Q -11,-17 -3,-8" fill="none" stroke="#101812" stroke-width="3.2" stroke-linecap="round" />
+      <path d="M 22,-13 Q 11,-17 3,-8" fill="none" stroke="#101812" stroke-width="3.2" stroke-linecap="round" />
+      <!-- Red Santa Hat -->
+      <path d="M -33,-24 Q -6,-62 20,-50 Q 34,-44 36,-22 Z" fill="#dc2626" stroke="#101812" stroke-width="3" stroke-linejoin="round" />
+      <!-- Hat Pom-Pom -->
+      <circle cx="38" cy="-28" r="9.5" fill="#ffffff" stroke="#101812" stroke-width="2.6" />
+      <!-- Fluffy White Fur Hat Trim -->
+      <path d="M -37,-22 C -32,-31 -18,-31 -12,-25 C -5,-32 8,-32 14,-25 C 22,-31 35,-29 37,-20 C 37,-11 22,-12 13,-16 C 4,-11 -6,-11 -14,-16 C -24,-12 -38,-12 -37,-22 Z"
+            fill="#ffffff" stroke="#101812" stroke-width="2.6" stroke-linejoin="round" />
+    </g>
+
+    <!-- Whimsical Curved Grinchmas Tree -->
+    <g id="crookedTree">
+      <rect x="-7" y="34" width="14" height="16" rx="3" fill="#6b3416" stroke="#101812" stroke-width="2.2" />
+      <path d="M -36,36 C -24,22 -20,16 -28,12 C -14,2 -12,-4 -20,-8 C -6,-16 4,-24 -4,-38 C 6,-32 12,-24 8,-14 C 22,-8 18,0 12,4 C 28,10 26,18 18,22 C 36,28 38,34 32,38 C 12,42 -12,42 -36,36 Z"
+            fill="#65b741" stroke="#101812" stroke-width="2.6" stroke-linejoin="round" />
+      <!-- Ornaments -->
+      <circle cx="-10" cy="24" r="3.6" fill="#ef4444" />
+      <circle cx="14" cy="26" r="3.4" fill="#fde047" />
+      <circle cx="-4" cy="8" r="3.3" fill="#38bdf8" />
+      <circle cx="9" cy="10" r="3.4" fill="#ef4444" />
+      <circle cx="0" cy="-12" r="3.2" fill="#fde047" />
+      <!-- Curved Topper Star -->
+      <polygon points="-4,-52 -1,-44 7,-44 1,-39 3,-31 -4,-36 -11,-31 -9,-39 -15,-44 -7,-44"
+               fill="#fde047" stroke="#101812" stroke-width="1.8" />
+    </g>
+
+    <!-- Red & Green Wrapped Gift -->
+    <g id="giftBox">
+      <rect x="-15" y="-12" width="30" height="28" rx="3" fill="#dc2626" stroke="#101812" stroke-width="2.2" />
+      <rect x="-4" y="-12" width="8" height="28" fill="#22c55e" stroke="#101812" stroke-width="1.5" />
+      <rect x="-15" y="-2" width="30" height="7" fill="#22c55e" stroke="#101812" stroke-width="1.5" />
+      <ellipse cx="-6" cy="-16" rx="7" ry="4.5" transform="rotate(-20 -6 -16)" fill="#22c55e" stroke="#101812" stroke-width="1.6" />
+      <ellipse cx="6" cy="-16" rx="7" ry="4.5" transform="rotate(20 6 -16)" fill="#22c55e" stroke="#101812" stroke-width="1.6" />
+    </g>
+
+    <!-- Golden Star -->
+    <polygon id="goldStar"
+      points="0,-18 5,-6 18,-6 8,3 11,16 0,8 -11,16 -8,3 -18,-6 -5,-6"
+      fill="#f4c430" stroke="#92400e" stroke-width="2" stroke-linejoin="round" />
+
+    <!-- Twinkling 4-Point Sparkle -->
+    <path id="sparkle" d="M 0,-11 Q 2,-2 11,0 Q 2,2 0,11 Q -2,2 -11,0 Q -2,-2 0,-11 Z"
+          fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" opacity="0.88" />
+
+    <!-- "Merry GRINCHMAS" Motif -->
+    <g id="grinchText">
+      <text x="0" y="0" fill="#84bd32" font-family="'Mountains of Christmas', cursive, serif" font-weight="700" font-style="italic" font-size="30" letter-spacing="1">Merry</text>
+      <text x="16" y="25" fill="#ea580c" font-family="'Fredoka', sans-serif" font-weight="700" font-size="21" letter-spacing="1.2">GRINCHMAS</text>
+    </g>
+  </defs>
+
+  <!-- Deep Forest Green Canvas -->
+  <rect width="420" height="420" fill="#184528" />
+
+  <!-- Scattered Grinch Faces (rotated slightly like wrapping paper) -->
+  <use href="#grinchFace" transform="translate(88, 125) rotate(-10) scale(0.95)" />
+  <use href="#grinchFace" transform="translate(310, 82) rotate(12) scale(0.88)" />
+  <use href="#grinchFace" transform="translate(278, 326) rotate(-8) scale(0.92)" />
+  <use href="#grinchFace" transform="translate(55, 345) rotate(14) scale(0.82)" />
+
+  <!-- Whimsical Curved Trees -->
+  <use href="#crookedTree" transform="translate(198, 72) rotate(6) scale(0.92)" />
+  <use href="#crookedTree" transform="translate(168, 282) rotate(-8) scale(0.94)" />
+  <use href="#crookedTree" transform="translate(382, 218) rotate(8) scale(0.82)" />
+
+  <!-- Red & Green Wrapped Presents -->
+  <use href="#giftBox" transform="translate(32, 48) rotate(-12) scale(0.82)" />
+  <use href="#giftBox" transform="translate(198, 198) rotate(10) scale(0.86)" />
+  <use href="#giftBox" transform="translate(375, 355) rotate(-10) scale(0.8)" />
+  <use href="#giftBox" transform="translate(82, 232) rotate(8) scale(0.75)" />
+
+  <!-- Gold Stars -->
+  <use href="#goldStar" transform="translate(128, 34) rotate(-14) scale(0.85)" />
+  <use href="#goldStar" transform="translate(362, 152) rotate(12) scale(0.8)" />
+  <use href="#goldStar" transform="translate(185, 385) rotate(-10) scale(0.86)" />
+
+  <!-- Hand-lettered "Merry GRINCHMAS" Motifs -->
+  <use href="#grinchText" transform="translate(226, 178) rotate(-5)" />
+  <use href="#grinchText" transform="translate(16, 268) rotate(-4) scale(0.92)" />
+
+  <!-- Crisp Snow Dots & Twinkling Sparkles -->
+  <circle cx="152" cy="112" r="5" fill="#ffffff" />
+  <circle cx="242" cy="46" r="4.5" fill="#ffffff" />
+  <circle cx="38" cy="186" r="5" fill="#ffffff" />
+  <circle cx="272" cy="242" r="5" fill="#ffffff" />
+  <circle cx="118" cy="316" r="4.5" fill="#ffffff" />
+  <circle cx="342" cy="276" r="4" fill="#ffffff" />
+  <circle cx="222" cy="342" r="5" fill="#ffffff" />
+
+  <use href="#sparkle" transform="translate(28, 128) scale(0.85)" />
+  <use href="#sparkle" transform="translate(260, 125) scale(0.9)" />
+  <use href="#sparkle" transform="translate(152, 212) scale(0.78)" />
+  <use href="#sparkle" transform="translate(318, 226) scale(0.85)" />
+  <use href="#sparkle" transform="translate(132, 378) scale(0.82)" />
+  <use href="#sparkle" transform="translate(392, 42) scale(0.75)" />
+</svg>

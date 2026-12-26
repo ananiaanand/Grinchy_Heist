@@ -1,0 +1,2676 @@
+:root {
+  --xmas-red: #D62828;
+  --xmas-red-dark: #9b1b1b;
+  --evergreen: #146B45;
+  --grinch-green: #2eb84a;
+  --golden: #FFD166;
+  --ice-blue: #BDE0FE;
+  --night: #0b1528;
+  --navy: #14213D;
+  --white: #FFFFFF;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  background: var(--night);
+  color: var(--white);
+}
+
+h1, h2, h3 {
+  font-family: 'Mountains of Christmas', 'Fredoka', cursive, serif;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.heist-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen-transition-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  animation: screenWhooshIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes screenWhooshIn {
+  from {
+    opacity: 0;
+    transform: scale(1.025);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.corrupt-banner {
+  background: #92400e;
+  color: #fef3c7;
+  padding: 8px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+}
+
+.corrupt-banner button {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+/* ==================== LOADING SCREEN ==================== */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: #2c0709;
+  z-index: 100;
+}
+
+.loading-bg-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  user-select: none;
+  pointer-events: none;
+}
+
+.loading-bar-anchor {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.candy-cane-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  padding: 4px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #fff7e6 0px,
+    #fff7e6 8px,
+    #d62828 8px,
+    #d62828 16px
+  );
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.65),
+    inset 0 2px 3px rgba(255, 255, 255, 0.6);
+  display: flex;
+  align-items: center;
+}
+
+.candy-cane-track::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #42070a, #690b12);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.75);
+}
+
+.green-loading-fill {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  min-width: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #8df52f 0%, #36c914 48%, #16850a 100%);
+  box-shadow:
+    0 0 14px rgba(102, 240, 48, 0.75),
+    inset 0 2px 4px rgba(255, 255, 255, 0.65);
+  overflow: hidden;
+  transition: width 0.08s linear;
+}
+
+.green-loading-gloss {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 100%
+  );
+  animation: loadingShimmer 1.3s infinite linear;
+}
+
+@keyframes loadingShimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+.loading-pct-label {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fredoka', sans-serif;
+  font-size: clamp(0.72rem, 1.4vw, 0.92rem);
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+
+/* ==================== VIBRANT CHRISTMAS BACKDROP ==================== */
+.xmas-backdrop-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.xmas-backdrop-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.xmas-snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ==================== TITLE SCREEN (STUDIO CLAY DIORAMA + CLASSIC WHITE CARD) ==================== */
+.heist-title-screen {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 16px 32px;
+  position: relative;
+  overflow: hidden;
+  background: #142d2b;
+}
+
+.clay-diorama-canvas-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.clay-diorama-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.clay-snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.clay-float-slow {
+  animation: clayBob 5.5s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.clay-float-med {
+  animation: clayBob 4.2s ease-in-out infinite alternate-reverse;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.clay-star-twinkle {
+  animation: clayTwinkle 2.4s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes clayBob {
+  from { transform: translateY(-6px); }
+  to { transform: translateY(7px); }
+}
+
+@keyframes clayTwinkle {
+  from { opacity: 0.55; transform: scale(0.86); }
+  to { opacity: 1; transform: scale(1.12); }
+}
+
+.title-audio-bar {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 8px;
+  z-index: 25;
+}
+
+.pill-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 224, 178, 0.45);
+  background: rgba(19, 43, 41, 0.88);
+  color: var(--white);
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-weight: 700;
+  font-size: 1.02rem;
+  letter-spacing: 0.03em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.pill-toggle.on {
+  background: #23594a;
+  border-color: #f4c76b;
+}
+
+.pill-toggle.muted {
+  background: #b8422c;
+}
+
+/* Simple Classic Christmas Pure WHITE Rectangular Card */
+.title-hero-card.white-classic-card {
+  position: relative;
+  z-index: 12;
+  max-width: 460px;
+  width: 100%;
+  margin-top: 52px;
+  margin-bottom: 130px;
+  background: #ffffff;
+  color: #16332f;
+  border: 3px solid #c92a2a;
+  outline: 4px solid rgba(255, 255, 255, 0.92);
+  border-radius: 20px;
+  padding: 28px 26px 26px;
+  text-align: center;
+  box-shadow:
+    0 24px 60px rgba(4, 15, 14, 0.6),
+    inset 0 0 0 4px #166544;
+}
+
+.title-grinch-walker {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: calc(100% - 8px);
+  width: calc(100% - 16px);
+  height: 82px;
+  pointer-events: none;
+  z-index: 14;
+}
+
+.classic-holly-corner {
+  position: absolute;
+  top: 12px;
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+.classic-holly-corner.top-left {
+  left: 14px;
+}
+
+.classic-holly-corner.top-right {
+  right: 14px;
+}
+
+.heist-kicker.classic-kicker {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: #fff4e6;
+  border: 1.5px solid #d97706;
+  color: #9b2226;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-weight: 700;
+  font-size: 0.94rem;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+
+.title-hero-card.white-classic-card h1 {
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: clamp(2.25rem, 5vw, 3.05rem);
+  color: #14532d;
+  letter-spacing: 0.02em;
+}
+
+.classic-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px auto 18px;
+  width: 72%;
+}
+
+.classic-divider::before,
+.classic-divider::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #c92a2a, transparent);
+}
+
+.title-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.btn-heist-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 14px;
+  border: 2px solid #f4c76b;
+  background: linear-gradient(180deg, #d62828 0%, #9b1b1b 100%);
+  color: var(--white);
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-weight: 700;
+  font-size: 1.22rem;
+  letter-spacing: 0.03em;
+  box-shadow: 0 8px 18px rgba(155, 27, 27, 0.35);
+}
+
+.btn-heist-primary.big.classic-btn-play {
+  font-size: 1.32rem;
+  padding: 11px 32px;
+}
+
+.btn-heist-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 14px;
+  border: 2px solid #f4c76b;
+  background: linear-gradient(180deg, #1b6b47 0%, #12472f 100%);
+  color: var(--white);
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-weight: 700;
+  font-size: 1.18rem;
+  letter-spacing: 0.03em;
+  box-shadow: 0 6px 14px rgba(18, 71, 47, 0.25);
+}
+
+.btn-heist-ghost {
+  padding: 10px 18px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--white);
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-weight: 700;
+  font-size: 1.08rem;
+  letter-spacing: 0.02em;
+}
+
+/* ==================== INTRO BACKSTORY DIALOGUE ==================== */
+.story-dialog-card {
+  position: relative;
+  z-index: 10;
+  max-width: 720px;
+  width: 100%;
+  background: #ffffff;
+  color: #16332f;
+  border: 3px solid #c92a2a;
+  outline: 4px solid rgba(255, 255, 255, 0.92);
+  border-radius: 22px;
+  padding: 24px 26px;
+  box-shadow:
+    0 24px 60px rgba(4, 15, 14, 0.65),
+    inset 0 0 0 4px #166544;
+}
+
+.story-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.story-scene-pill {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: #fff4e6;
+  border: 1.5px solid #d97706;
+  color: #9b2226;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.btn-skip-story {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1.5px solid #166544;
+  background: #f3f7f4;
+  color: #14532d;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.story-comic-body {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.story-portrait-frame {
+  flex-shrink: 0;
+  width: 200px;
+  height: 170px;
+  border-radius: 20px;
+  background: radial-gradient(circle, #183735, #0e2221);
+  border: 3px solid #c92a2a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.story-speech-box {
+  flex: 1;
+  text-align: left;
+}
+
+.speaker-tag {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin-bottom: 6px;
+}
+
+.speaker-tag.narrator { background: #e6f4ea; color: #14532d; border: 1px solid #166544; }
+.speaker-tag.boss { background: #fdecec; color: #9b2226; border: 1px solid #c92a2a; }
+.speaker-tag.goblin { background: #e9f7ec; color: #166544; border: 1px solid #166544; }
+
+.story-speech-box h2 {
+  color: #14532d;
+  margin-bottom: 8px;
+}
+
+.story-text {
+  margin: 0;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: 1.24rem;
+  line-height: 1.45;
+  color: #16332f;
+  font-weight: 700;
+}
+
+.story-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  gap: 12px;
+}
+
+.story-dots {
+  display: flex;
+  gap: 7px;
+}
+
+.story-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #cbd5e1;
+}
+
+.story-dot.active {
+  background: #c92a2a;
+  transform: scale(1.2);
+}
+
+@media (max-width: 640px) {
+  .story-comic-body {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .story-speech-box {
+    text-align: center;
+  }
+}
+
+/* ==================== LEVEL SELECT (15 LEVELS) ==================== */
+.level-select-screen {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ls-body {
+  position: relative;
+  z-index: 5;
+}
+
+.ls-header {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 18px;
+  background: rgba(11, 21, 40, 0.94);
+  border-bottom: 2px solid rgba(255, 209, 102, 0.45);
+}
+
+.ls-stats,
+.ls-audio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ls-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 209, 102, 0.45);
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+}
+
+.ls-pill.coins {
+  color: var(--golden);
+}
+
+.btn-shop-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 2px solid var(--golden);
+  background: var(--evergreen);
+  color: var(--white);
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-weight: 700;
+  font-size: 1.08rem;
+  letter-spacing: 0.03em;
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: rgba(20, 33, 61, 0.9);
+  color: var(--white);
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-weight: 700;
+  font-size: 1.04rem;
+  letter-spacing: 0.03em;
+}
+
+.hud-btn.active {
+  background: var(--evergreen);
+  border-color: var(--golden);
+}
+
+.ls-body {
+  max-width: 1220px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.chapter-section {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px solid rgba(189, 224, 254, 0.2);
+  border-radius: 22px;
+  padding: 18px;
+}
+
+.chapter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.chapter-header h2 {
+  color: var(--golden);
+  font-size: 1.35rem;
+}
+
+.chapter-badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(214, 40, 40, 0.3);
+  border: 1px solid var(--xmas-red);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.levels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.level-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 14px;
+  border-radius: 18px;
+  border: 2px solid rgba(255, 209, 102, 0.45);
+  background: rgba(20, 33, 61, 0.88);
+  color: var(--white);
+  transition: transform 0.16s, border-color 0.16s;
+}
+
+.level-card.unlocked:hover {
+  transform: translateY(-3px);
+  border-color: var(--golden);
+}
+
+.level-card.perfected {
+  background: linear-gradient(160deg, rgba(20, 107, 69, 0.55), rgba(20, 33, 61, 0.92));
+  border-color: var(--golden);
+}
+
+.level-card.locked {
+  opacity: 0.52;
+  border-color: rgba(148, 163, 184, 0.25);
+  cursor: not-allowed;
+}
+
+.lc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.lc-num {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--xmas-red);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.lc-stars {
+  display: flex;
+  gap: 2px;
+}
+
+.level-card h3 {
+  font-size: 1.05rem;
+  margin-bottom: 5px;
+}
+
+.level-card p {
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+  color: var(--ice-blue);
+  line-height: 1.35;
+  flex: 1;
+}
+
+.lc-footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  color: var(--golden);
+  font-weight: 700;
+}
+
+/* ==================== GAMEPLAY SCREEN & RESPONSIVE CONTROLS ==================== */
+.stealth-game-screen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #091124;
+}
+
+/* ==================== ROBBERY BOB FLOATING HUD & CONTROLS ==================== */
+.rb-hud-topleft {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 20;
+  flex-wrap: wrap;
+}
+
+.rb-circle-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2.5px solid #1f2937;
+  background: linear-gradient(180deg, #ffb703 0%, #f77f00 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.45),
+    inset 0 2px 3px rgba(255, 255, 255, 0.65);
+  transition: transform 0.14s;
+}
+
+.rb-circle-btn:hover {
+  transform: scale(1.06);
+}
+
+.rb-level-chip {
+  display: flex;
+  flex-direction: column;
+  padding: 5px 12px;
+  border-radius: 14px;
+  background: rgba(11, 21, 40, 0.78);
+  border: 1.5px solid rgba(255, 209, 102, 0.65);
+  line-height: 1.1;
+}
+
+.rb-level-chip small {
+  color: var(--golden);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.rb-level-chip strong {
+  font-size: 0.85rem;
+}
+
+.rb-hud-topright {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  z-index: 20;
+}
+
+.rb-status-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.rb-sack-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.rb-loot-sack {
+  position: relative;
+  width: 56px;
+  height: 60px;
+  border-radius: 18px 18px 24px 24px;
+  border: 2.5px solid #1f2937;
+  background: rgba(45, 55, 72, 0.85);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.rb-loot-sack.full {
+  border-color: #80ed99;
+  box-shadow: 0 0 16px rgba(128, 237, 153, 0.75);
+}
+
+.rb-sack-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(180deg, #ffd166, #f77f00);
+  transition: height 0.25s ease;
+}
+
+.rb-sack-icon,
+.rb-sack-count {
+  position: relative;
+  z-index: 2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.rb-sack-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.rb-sack-count {
+  font-size: 0.74rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.rb-key-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2563eb, #1d4ed8);
+  border: 2px solid #93c5fd;
+  color: #ffd166;
+  font-size: 0.8rem;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 0.82rem;
+}
+
+.stat-pill.ready {
+  background: var(--evergreen);
+  border: 1px solid #80ed99;
+}
+
+.stat-pill.key-pill {
+  background: rgba(255, 209, 102, 0.22);
+  color: var(--golden);
+}
+
+.stat-pill.invis-active-pill {
+  background: rgba(114, 239, 221, 0.22);
+  border: 1px solid #72efdd;
+  color: #72efdd;
+}
+
+.stat-pill.spotted {
+  background: rgba(214, 40, 40, 0.45);
+}
+
+.stat-pill.ghost {
+  background: rgba(56, 176, 0, 0.25);
+  color: #80ed99;
+}
+
+.stamina-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--golden);
+}
+
+.stamina-bar {
+  width: 54px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+
+.stamina-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38b000, #FFD166);
+}
+
+.stealth-canvas-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.stealth-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.stage-banner-top {
+  position: absolute;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 10;
+  width: max-content;
+  max-width: 92%;
+}
+
+.objective-banner,
+.escape-ready-banner,
+.context-prompt-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.objective-banner {
+  background: rgba(11, 21, 40, 0.82);
+  border: 1px solid rgba(189, 224, 254, 0.35);
+}
+
+.escape-ready-banner {
+  background: var(--evergreen);
+  border: 2px solid #80ed99;
+  color: var(--golden);
+}
+
+.context-prompt-pill {
+  background: rgba(255, 209, 102, 0.94);
+  color: var(--night);
+}
+
+/* Touch Joystick & Action Buttons */
+.mobile-controls-layer {
+  position: absolute;
+  bottom: 18px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.left-controls-cluster {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.virtual-joystick-base.rb-joystick {
+  position: relative;
+  pointer-events: auto;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 65%, rgba(255, 255, 255, 0.22) 100%);
+  border: 2.5px solid rgba(255, 255, 255, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.28);
+}
+
+.joy-arrow {
+  position: absolute;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+}
+.joy-arrow.up { top: 7px; left: 50%; transform: translateX(-50%); }
+.joy-arrow.down { bottom: 7px; left: 50%; transform: translateX(-50%); }
+.joy-arrow.left { left: 8px; top: 50%; transform: translateY(-50%); }
+.joy-arrow.right { right: 8px; top: 50%; transform: translateY(-50%); }
+
+.virtual-joystick-knob.rb-knob {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.22));
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.rb-sprint-btn {
+  background: conic-gradient(
+    #ffb703 var(--stamina, 100%),
+    rgba(30, 41, 59, 0.8) 0%
+  );
+  border: 3px solid #ffffff;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.touch-action-buttons {
+  pointer-events: auto;
+  display: flex;
+  gap: 12px;
+}
+
+.action-circle-btn {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--white);
+  font-weight: 800;
+  font-size: 0.68rem;
+  touch-action: none;
+  user-select: none;
+}
+
+.hide-btn {
+  background: rgba(20, 33, 61, 0.85);
+}
+
+.hide-btn.lit {
+  background: var(--evergreen);
+  border-color: var(--golden);
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.65);
+}
+
+.sprint-btn {
+  background: rgba(214, 40, 40, 0.85);
+  border-color: var(--golden);
+}
+
+.potion-btn.ready {
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+  border-color: #72efdd;
+  box-shadow: 0 0 16px rgba(114, 239, 221, 0.55);
+}
+
+.potion-btn.active {
+  background: #0d9488;
+  border-color: #72efdd;
+  box-shadow: 0 0 22px rgba(114, 239, 221, 0.9);
+}
+
+.potion-btn.used {
+  background: rgba(30, 41, 59, 0.65);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: #94a3b8;
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.desktop-key-hint {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(11, 21, 40, 0.72);
+  font-size: 0.76rem;
+  color: var(--ice-blue);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ==================== OVERLAYS & SHOP ==================== */
+.stealth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background:
+    radial-gradient(circle at center, rgba(24, 69, 40, 0.08) 0%, rgba(10, 30, 18, 0.36) 100%),
+    #184528 url('/images/grinchmas-overlay-bg.svg') center / 360px repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.stealth-overlay.busted-bg {
+  background:
+    radial-gradient(circle at center, rgba(120, 18, 24, 0.28) 0%, rgba(64, 10, 14, 0.56) 100%),
+    #184528 url('/images/grinchmas-overlay-bg.svg') center / 360px repeat;
+}
+
+.stealth-modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background:
+    linear-gradient(180deg, rgba(110, 12, 16, 0.24), rgba(82, 8, 12, 0.34)),
+    url('/images/xmas-widget-bg.jpg') center / 340px repeat;
+  color: #16332f;
+  border: 4px solid #ffffff;
+  outline: 4px solid rgba(255, 209, 102, 0.88);
+  border-radius: 24px;
+  padding: 22px 22px 20px;
+  text-align: center;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  box-shadow:
+    0 24px 64px rgba(4, 15, 14, 0.72),
+    inset 0 0 0 4px #166544;
+}
+
+.stealth-modal.shop-modal {
+  max-width: 780px;
+  text-align: left;
+}
+
+.stealth-modal.arcade-modal {
+  max-width: 840px;
+}
+
+.widget-header-pill {
+  background: rgba(255, 255, 255, 0.96);
+  border: 2.5px solid #c92a2a;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22), inset 0 0 0 2px #166544;
+  border-radius: 16px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+
+.stealth-modal h2,
+.stealth-modal h3 {
+  color: #14532d;
+}
+
+.stealth-modal p {
+  color: #1e423d;
+  font-size: 1.08rem;
+}
+
+.widget-inner-card {
+  background: rgba(255, 253, 248, 0.96);
+  border: 2.5px solid #c92a2a;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.26), inset 0 0 0 2px #166544;
+  border-radius: 18px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.quest-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.quest-mini-card {
+  background: rgba(255, 253, 248, 0.97);
+  border: 2.5px solid #c92a2a;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25), inset 0 0 0 2.5px #166544;
+  border-radius: 18px;
+  padding: 13px 14px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.quest-mini-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #fff4e6;
+  border: 1.5px solid #d97706;
+  color: #9b2226;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.quest-mini-card h3 {
+  font-size: 1.24rem;
+  color: #14532d;
+}
+
+.quest-mini-card p {
+  margin: 0;
+  font-size: 1.04rem;
+  line-height: 1.38;
+  color: #16332f;
+}
+
+.quest-mini-card code {
+  background: #fff4e6;
+  border: 1px solid #d97706;
+  color: #14532d;
+  padding: 0 5px;
+  border-radius: 6px;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.widget-cta-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.market-wallet-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 253, 248, 0.96);
+  border: 2px solid #d97706;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+  border-radius: 14px;
+  padding: 8px 14px;
+  margin-bottom: 12px;
+  color: #14532d;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.market-wallet-bar strong {
+  color: #9b2226;
+  font-size: 1.24rem;
+}
+
+.stealth-modal .btn-heist-ghost {
+  background: #fffaf2;
+  border: 2px solid #166544;
+  color: #14532d;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+}
+
+.modal-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #c92a2a;
+  background: #fff4e6;
+  color: #9b2226;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.help-q-btn {
+  border-color: #166544;
+  background: #ecfdf5;
+  color: #14532d;
+}
+
+.arcade-help-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background:
+    radial-gradient(circle at center, rgba(24, 69, 40, 0.08) 0%, rgba(10, 30, 18, 0.36) 100%),
+    #184528 url('/images/grinchmas-overlay-bg.svg') center / 360px repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.arcade-help-white-card {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: #ffffff;
+  color: #16332f;
+  border: 3px solid #c92a2a;
+  outline: 4px solid rgba(255, 255, 255, 0.92);
+  border-radius: 22px;
+  padding: 22px 22px 20px;
+  text-align: left;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  box-shadow:
+    0 24px 60px rgba(4, 15, 14, 0.65),
+    inset 0 0 0 4px #166544;
+}
+
+.arcade-help-white-card h2 {
+  color: #14532d;
+  font-size: 1.55rem;
+}
+
+.help-game-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.help-section-box {
+  background: #fffaf2;
+  border: 1.5px solid #d97706;
+  border-radius: 14px;
+  padding: 10px 13px;
+  margin-bottom: 10px;
+}
+
+.help-section-box.payouts {
+  background: #f3f9f5;
+  border-color: #166544;
+}
+
+.help-section-box strong {
+  display: block;
+  color: #9b2226;
+  font-size: 1.16rem;
+  margin-bottom: 3px;
+}
+
+.help-section-box p {
+  margin: 0;
+  color: #16332f;
+  font-size: 1.05rem;
+  line-height: 1.38;
+}
+
+.help-steps-list {
+  margin: 4px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 5px;
+  color: #16332f;
+  font-size: 1.05rem;
+  line-height: 1.36;
+}
+
+.help-tip-pill {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #fef3c7;
+  border: 1.5px solid #f59e0b;
+  color: #78350f;
+  font-size: 1.02rem;
+  margin-bottom: 12px;
+}
+
+.rules-list {
+  text-align: left;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 20px;
+  color: #16332f;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: 1.14rem;
+  line-height: 1.42;
+  font-weight: 700;
+}
+
+.rules-list li strong {
+  color: #9b2226;
+}
+
+.rules-list li code {
+  background: #fff4e6;
+  border: 1px solid #d97706;
+  color: #14532d;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.modal-btn-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.busted-badge {
+  display: inline-block;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: var(--xmas-red);
+  color: #ffffff;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.busted-santa-stage {
+  position: relative;
+  height: 88px;
+  margin: 4px auto 12px;
+  border-radius: 18px;
+  background: radial-gradient(circle, #fff3d1, #ffe4c4);
+  border: 2px solid #c92a2a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  overflow: hidden;
+}
+
+.busted-goblin-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: goblinBonk 0.45s ease-in-out infinite alternate;
+}
+
+.busted-dizzy-stars {
+  font-size: 0.85rem;
+  animation: dizzySpin 0.9s linear infinite;
+}
+
+.busted-goblin-char {
+  font-size: 2.35rem;
+  filter: hue-rotate(95deg) saturate(1.4);
+}
+
+.busted-pow-burst {
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: #9b2226;
+  animation: powPop 0.45s ease-in-out infinite alternate;
+}
+
+.busted-santa-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  animation: santaJump 0.45s ease-in-out infinite alternate;
+}
+
+.busted-santa-char {
+  font-size: 2.55rem;
+}
+
+.busted-sack-swing {
+  font-size: 1.75rem;
+  margin-left: -6px;
+  transform-origin: bottom right;
+  animation: santaWhack 0.45s ease-in-out infinite alternate;
+}
+
+.rb-loot-sack.pop {
+  animation: sackPop 0.26s ease-out;
+}
+
+.rb-sprint-btn.sprinting {
+  transform: scale(1.08);
+  box-shadow: 0 0 22px rgba(255, 183, 3, 0.95);
+  animation: sprintPulse 0.35s ease-in-out infinite alternate;
+}
+
+@keyframes sackPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+@keyframes sprintPulse {
+  from { box-shadow: 0 0 14px rgba(255, 183, 3, 0.75); }
+  to { box-shadow: 0 0 26px rgba(255, 224, 102, 1); }
+}
+
+@keyframes santaWhack {
+  0% { transform: rotate(22deg) translateY(-6px); }
+  100% { transform: rotate(-42deg) translateX(-12px) translateY(4px); }
+}
+
+@keyframes santaJump {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-7px); }
+}
+
+@keyframes goblinBonk {
+  0% { transform: translateY(0) rotate(-6deg); }
+  100% { transform: translateY(4px) scale(1.08, 0.88) rotate(8deg); }
+}
+
+@keyframes powPop {
+  0% { transform: scale(0.85); opacity: 0.5; }
+  100% { transform: scale(1.22); opacity: 1; }
+}
+
+@keyframes dizzySpin {
+  0% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  100% { transform: translateX(-4px); }
+}
+
+.victory-stars {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.float-star-slot {
+  position: relative;
+  display: inline-block;
+  width: 38px;
+  height: 38px;
+}
+
+.float-star-slot .star-dim {
+  color: rgba(180, 120, 20, 0.35);
+  display: block;
+}
+
+.float-star-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 38px;
+  overflow: hidden;
+  display: block;
+}
+
+.float-star-fill .star-lit {
+  color: #f59e0b;
+  display: block;
+  min-width: 38px;
+}
+
+.victory-star-score {
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: 1.25rem;
+  color: #b45309;
+  margin-bottom: 6px;
+}
+
+.rb-circle-btn.active-map-btn {
+  background: linear-gradient(135deg, #facc15, #f59e0b);
+  color: #111827;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.75);
+}
+
+.victory-sub {
+  color: #1e423d;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: 1.12rem;
+  margin: 4px 0 14px;
+}
+
+.victory-stats-box {
+  background: #fffaf2;
+  border: 2px solid #d97706;
+  border-radius: 16px;
+  padding: 12px 16px;
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  color: #16332f;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: 1.14rem;
+}
+
+.victory-stats-box > div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.coins-row {
+  border-top: 1.5px solid rgba(201, 42, 42, 0.3);
+  padding-top: 8px;
+  color: #9b2226;
+  font-weight: 700;
+}
+
+.unlock-next-pill {
+  margin-top: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  border: 2px solid #166544;
+  color: #14532d;
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.auto-return-bar {
+  margin-top: 10px;
+  background: #fffaf2;
+  border: 1.5px solid #d97706;
+  border-radius: 12px;
+  padding: 8px 12px;
+  color: #16332f;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.auto-return-track {
+  margin-top: 5px;
+  height: 7px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.auto-return-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #16a34a, #f59e0b);
+  transition: width 0.9s linear;
+}
+
+.unlock-street-toast {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 28;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 3px solid #c92a2a;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 0 0 2px #166544;
+  color: #14532d;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  max-width: 92vw;
+}
+
+.btn-toast-jump {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #f4c76b;
+  background: linear-gradient(180deg, #d62828, #9b1b1b);
+  color: #ffffff;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.shop-balance {
+  color: #9b2226;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0 0 14px;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.shop-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(255, 253, 248, 0.97);
+  border: 2.5px solid #c92a2a;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25), inset 0 0 0 2px #166544;
+  color: #16332f;
+}
+
+.shop-item-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.market-item-thumb {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 2px solid #d97706;
+  background: #fff4e6;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+}
+
+.shop-icon {
+  font-size: 2rem;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: #fff4e6;
+  border: 2px solid #d97706;
+}
+
+.shop-info {
+  flex: 1;
+}
+
+.shop-info strong {
+  display: block;
+  color: #14532d;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: 1.18rem;
+  line-height: 1.15;
+}
+
+.shop-info p {
+  margin: 4px 0 0;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: 1.02rem;
+  line-height: 1.3;
+  color: #365752;
+}
+
+.btn-buy {
+  width: 100%;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2px solid #f4c76b;
+  background: linear-gradient(180deg, #1b6b47 0%, #12472f 100%);
+  color: var(--white);
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: 1.12rem;
+  letter-spacing: 0.03em;
+  font-weight: 700;
+}
+
+.btn-buy:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .desktop-key-hint {
+    display: none;
+  }
+
+  .stealth-hud {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .level-title-chip strong {
+    font-size: 0.85rem;
+  }
+
+  .stat-pill {
+    font-size: 0.74rem;
+    padding: 4px 8px;
+  }
+
+  .virtual-joystick-base {
+    width: 96px;
+    height: 96px;
+  }
+
+  .virtual-joystick-knob {
+    width: 40px;
+    height: 40px;
+  }
+
+  .action-circle-btn {
+    width: 62px;
+    height: 62px;
+    font-size: 0.62rem;
+  }
+
+  .left-controls-cluster {
+    gap: 8px;
+  }
+
+  .touch-action-buttons {
+    gap: 8px;
+  }
+
+  .title-hero-card {
+    padding: 24px 16px;
+  }
+
+  .levels-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .mobile-controls-layer {
+    left: 10px;
+    right: 10px;
+    bottom: 12px;
+  }
+
+  .virtual-joystick-base {
+    width: 84px;
+    height: 84px;
+  }
+
+  .action-circle-btn {
+    width: 56px;
+    height: 56px;
+    font-size: 0.58rem;
+  }
+
+  .ls-header {
+    padding: 10px 12px;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .stealth-hud {
+    padding: 4px 10px;
+  }
+
+  .stage-banner-top {
+    top: 4px;
+  }
+
+  .objective-banner,
+  .escape-ready-banner {
+    font-size: 0.74rem;
+    padding: 4px 10px;
+  }
+
+  .virtual-joystick-base {
+    width: 82px;
+    height: 82px;
+  }
+
+  .action-circle-btn {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+@media (min-width: 1025px) and (pointer: fine) {
+  .mobile-controls-layer {
+    opacity: 0.55;
+    transition: opacity 0.2s;
+  }
+  .mobile-controls-layer:hover {
+    opacity: 1;
+  }
+}
+
+/* ==================== 3D GTA-STYLE CHRISTMAS CITY STREET HUB ==================== */
+.city-street-screen .action-circle-btn,
+.city-street-screen .desktop-key-hint,
+.city-street-screen .shop-info strong,
+.city-street-screen .shop-balance strong,
+.city-street-screen .level-card strong {
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  letter-spacing: 0.03em;
+}
+
+.city-street-screen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: #060c1a;
+}
+
+.city-webgl-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.city-webgl-stage:active {
+  cursor: grabbing;
+}
+
+.city-fallback-grid {
+  position: relative;
+  z-index: 5;
+  padding: 76px 16px 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  max-height: 100dvh;
+  overflow-y: auto;
+}
+
+.city-top-hud {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  z-index: 25;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+
+.city-hud-left,
+.city-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+  flex-wrap: wrap;
+}
+
+.city-minimap-box {
+  position: absolute;
+  top: 64px;
+  right: 14px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px;
+  border-radius: 14px;
+  background: rgba(11, 21, 40, 0.85);
+  border: 2px solid rgba(255, 209, 102, 0.55);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+}
+
+.city-minimap-canvas {
+  display: block;
+  border-radius: 8px;
+  border: 1px solid rgba(189, 224, 254, 0.28);
+}
+
+.btn-next-house {
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 209, 102, 0.65);
+  background: rgba(214, 40, 40, 0.85);
+  color: #ffffff;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: 0.98rem;
+  letter-spacing: 0.03em;
+  font-weight: 700;
+}
+
+.city-door-prompt {
+  position: absolute;
+  bottom: 142px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  width: max-content;
+  max-width: 92vw;
+}
+
+.btn-enter-house {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 2.5px solid #FFD166;
+  background: linear-gradient(135deg, #D62828, #9b1c1c);
+  color: #ffffff;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-weight: 700;
+  font-size: 1.18rem;
+  letter-spacing: 0.03em;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  animation: sprintPulse 0.7s ease-in-out infinite alternate;
+}
+
+.btn-enter-house.shop {
+  background: linear-gradient(135deg, #146B45, #0f5132);
+}
+
+.locked-door-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 19px;
+  border-radius: 999px;
+  border: 2px solid #94a3b8;
+  background: rgba(15, 23, 42, 0.92);
+  color: #e2e8f0;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-weight: 700;
+  font-size: 1.08rem;
+  letter-spacing: 0.03em;
+}
+
+.locked-door-banner.scenic {
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+
+.car-honk-banner {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: #dc2626;
+  border: 2.5px solid #ffd166;
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.9rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  animation: powPop 0.35s ease-in-out infinite alternate;
+  white-space: nowrap;
+}
+
+.slap-alert-banner {
+  position: absolute;
+  top: 108px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 27;
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: #7c2d12;
+  border: 2.5px solid #fde047;
+  color: #fff3b0;
+  font-weight: 900;
+  font-size: 0.92rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .city-minimap-box {
+    top: 60px;
+    right: 10px;
+    padding: 5px;
+  }
+
+  .city-minimap-canvas {
+    width: 132px;
+    height: 68px;
+  }
+
+  .btn-enter-house,
+  .locked-door-banner {
+    font-size: 0.8rem;
+    padding: 9px 14px;
+  }
+
+  .city-door-prompt {
+    bottom: 124px;
+  }
+}
+
+/* ==================== PLAY ARCADE MINI-GAMES MODAL ==================== */
+.arcade-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+/* ==================== PLAY ARCADE CHRISTMAS MINI-GAMES ==================== */
+.arcade-game-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(134px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.arcade-cabinet-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 2.5px solid #166544;
+  background: rgba(255, 253, 248, 0.96);
+  color: #14532d;
+  text-align: left;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+  transition: transform 0.15s ease;
+}
+
+.arcade-cabinet-card:hover {
+  transform: translateY(-2px);
+}
+
+.arcade-cabinet-card .cabinet-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.86rem;
+  color: #9b2226;
+  font-weight: 700;
+}
+
+.arcade-cabinet-card strong {
+  font-size: 1.15rem;
+  line-height: 1.15;
+}
+
+.arcade-cabinet-card small {
+  font-size: 0.94rem;
+  color: #365752;
+}
+
+.arcade-cabinet-card.active {
+  background: linear-gradient(160deg, #d62828 0%, #9b1b1b 100%);
+  border-color: #f4c76b;
+  color: #ffffff;
+}
+
+.arcade-cabinet-card.frozen.active {
+  background: linear-gradient(160deg, #0369a1 0%, #1e3a8a 100%);
+  border-color: #bae6fd;
+  color: #ffffff;
+}
+
+.arcade-cabinet-card.active .cabinet-badge,
+.arcade-cabinet-card.active small {
+  color: #ffe082;
+}
+
+.arcade-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(255, 253, 248, 0.97);
+  border: 2.5px solid #c92a2a;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28), inset 0 0 0 2.5px #166544;
+  text-align: center;
+  color: #16332f;
+}
+
+.arcade-desc {
+  margin: 0;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-size: 1.08rem;
+  color: #1e423d;
+}
+
+.arcade-status {
+  margin: 0;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-weight: 700;
+  color: #9b2226;
+  font-size: 1.2rem;
+  letter-spacing: 0.03em;
+}
+
+/* Circular Wreath Archery Board ("Round Arrow Placer") */
+.archery-layout,
+.ttt-layout,
+.dice-layout,
+.memory-layout,
+.wheel-layout {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 18px;
+}
+
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 62px);
+  gap: 8px;
+  padding: 12px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(12, 74, 110, 0.32), rgba(7, 89, 133, 0.48));
+  border: 2.5px solid rgba(255, 255, 255, 0.9);
+}
+
+.memory-card {
+  width: 62px;
+  height: 62px;
+  border-radius: 14px;
+  border: 2px solid #e0f2fe;
+  background: linear-gradient(145deg, #bae6fd, #38bdf8);
+  font-size: 1.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(3, 105, 161, 0.25);
+  transition: transform 0.16s ease;
+}
+
+.memory-card.open {
+  background: #ffffff;
+  border-color: #d97706;
+  transform: scale(1.04);
+}
+
+.memory-card.matched {
+  background: linear-gradient(145deg, #fef08a, #fde047);
+  border-color: #166534;
+}
+
+.prize-wheel-wrap {
+  position: relative;
+  width: 224px;
+  height: 224px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wheel-pointer {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.75rem;
+  color: #facc15;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+  z-index: 6;
+}
+
+.prize-wheel-svg {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), 0 0 0 5px #f4c76b;
+  transition: transform 2.35s cubic-bezier(0.16, 0.9, 0.24, 1);
+}
+
+.round-target-board {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  cursor: crosshair;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35), 0 0 0 6px #14532d;
+  overflow: hidden;
+  user-select: none;
+}
+
+.target-wreath-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 10px dashed #22c55e;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.3);
+}
+
+.target-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+.target-ring.snow-outer {
+  width: 92%;
+  height: 92%;
+  background: radial-gradient(circle, #ffffff, #e2e8f0);
+  border: 4px solid #c92a2a;
+}
+
+.target-ring.pine-ring {
+  width: 70%;
+  height: 70%;
+  background: #166544;
+  border: 4px solid #ffffff;
+}
+
+.target-ring.peppermint-ring {
+  width: 44%;
+  height: 44%;
+  background: #d62828;
+  border: 4px solid #ffffff;
+}
+
+.target-ring.gold-bullseye {
+  width: 20%;
+  height: 20%;
+  background: radial-gradient(circle, #fff3b0, #f59e0b);
+  border: 3px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+
+.target-reticle {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.reticle-ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid #ffd166;
+  box-shadow: 0 0 12px rgba(255, 209, 102, 0.9);
+  background: rgba(255, 209, 102, 0.16);
+}
+
+.reticle-arrow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.35rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+}
+
+.stuck-arrow-pin {
+  position: absolute;
+  transform: translate(-50%, -92%);
+  font-size: 1.25rem;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.45));
+}
+
+.archery-controls-card,
+.ttt-controls-card,
+.dice-controls-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.payout-legend {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.legend-pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.legend-pill.gold { background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b; }
+.legend-pill.red { background: #fee2e2; color: #991b1b; border: 1.5px solid #dc2626; }
+.legend-pill.green { background: #dcfce7; color: #166534; border: 1.5px solid #16a34a; }
+
+/* Enchanted Frozen Tic-Tac-Toe Stage */
+.frozen-ttt-stage {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, #e0f2fe 0%, #bae6fd 48%, #7dd3fc 100%);
+  border: 3px solid #0284c7;
+  box-shadow: 0 12px 30px rgba(3, 105, 161, 0.35), inset 0 0 28px rgba(255, 255, 255, 0.78);
+}
+
+.frost-sparkles-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  opacity: 0.4;
+  font-size: 1.6rem;
+  padding-top: 6px;
+}
+
+.frozen-header-bar {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.frozen-header-bar h3 {
+  color: #0c4a6e;
+  font-size: 1.38rem;
+}
+
+.frozen-vs-pill {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid #0284c7;
+  color: #0c4a6e;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.ttt-grid.frozen-ice-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, 76px);
+  gap: 10px;
+  padding: 12px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(12, 74, 110, 0.32), rgba(7, 89, 133, 0.48));
+  border: 2.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 0 18px rgba(186, 230, 253, 0.65);
+}
+
+.ttt-cell.frozen-ice-tile {
+  width: 76px;
+  height: 76px;
+  border-radius: 16px;
+  border: 2px solid #e0f2fe;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(186, 230, 253, 0.86));
+  box-shadow: inset 0 3px 8px rgba(255, 255, 255, 0.95), 0 4px 12px rgba(3, 105, 161, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, box-shadow 0.2s ease;
+}
+
+.ttt-cell.frozen-ice-tile:not(:disabled):hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.85);
+}
+
+.ttt-cell.frozen-ice-tile.just-froze {
+  animation: iceFreezePop 0.36s ease-out;
+}
+
+.ttt-cell.frozen-ice-tile.ice-win {
+  background: linear-gradient(145deg, #fef08a, #bae6fd);
+  border-color: #f59e0b;
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.95);
+}
+
+.ice-empty-flake {
+  font-size: 1.2rem;
+  opacity: 0.32;
+}
+
+.ice-piece {
+  font-size: 2.15rem;
+  filter: drop-shadow(0 3px 6px rgba(12, 74, 110, 0.4));
+}
+
+@keyframes iceFreezePop {
+  0% { transform: scale(0.76); box-shadow: 0 0 24px #38bdf8; }
+  65% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+/* Festive Golden Dice Stage */
+.festive-die-cube {
+  width: 146px;
+  height: 146px;
+  margin: 0 auto;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #d62828, #9b1b1b);
+  border: 4px solid #f4c76b;
+  box-shadow: 0 14px 28px rgba(155, 27, 27, 0.4), inset 0 0 18px rgba(255, 224, 130, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fffaf2;
+}
+
+.festive-die-cube .die-face {
+  font-size: 4.5rem;
+  line-height: 1;
+}
+
+.festive-die-cube small {
+  font-size: 1.05rem;
+  color: #ffe082;
+}
+
+.festive-die-cube.rolling {
+  animation: diceBounceSpin 0.18s ease-in-out infinite alternate;
+}
+
+@keyframes diceBounceSpin {
+  from { transform: rotate(-10deg) scale(1.04); }
+  to { transform: rotate(10deg) scale(0.95); }
+}
+
+.stake-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.stake-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid #166544;
+  background: #ffffff;
+  color: #14532d;
+  font-family: 'Mountains of Christmas', 'Fredoka', serif;
+  font-weight: 700;
+  font-size: 1.04rem;
+  letter-spacing: 0.03em;
+}
+
+.stake-pill.selected {
+  background: #146b45;
+  border-color: #f4c76b;
+  color: #ffffff;
+}
+
+@media (max-width: 680px) {
+  .quest-cards-grid,
+  .shop-grid,
+  .arcade-game-cards,
+  .archery-layout,
+  .ttt-layout,
+  .dice-layout,
+  .memory-layout,
+  .wheel-layout {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .round-target-board {
+    width: 210px;
+    height: 210px;
+  }
+}
+
+.ttt-cell:disabled {
+  opacity: 0.85;
+}
