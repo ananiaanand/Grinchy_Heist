@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { getLogicalViewport } from '../utils/orientation';
 
 export function ChristmasBackdrop({ density = 70 }: { density?: number }) {
   const snowCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -9,11 +10,13 @@ export function ChristmasBackdrop({ density = 70 }: { density?: number }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let width = window.innerWidth;
-    let height = window.innerHeight;
+    const initVp = getLogicalViewport();
+    let width = initVp.w;
+    let height = initVp.h;
     const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
+      const vp = getLogicalViewport();
+      width = canvas.clientWidth || vp.w;
+      height = canvas.clientHeight || vp.h;
       canvas.width = width;
       canvas.height = height;
     };

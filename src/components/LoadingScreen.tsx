@@ -1,22 +1,19 @@
 import { useEffect, useState } from 'react';
+import { getLogicalViewport } from '../utils/orientation';
 
 interface LoadingScreenProps {
   onComplete: () => void;
 }
 
 const DESKTOP_IMG = { src: '/images/loading-desktop.jpg', w: 1672, h: 941 };
-const MOBILE_IMG = { src: '/images/loading-mobile.jpg', w: 941, h: 1672 };
 
 export function LoadingScreen({ onComplete }: LoadingScreenProps) {
   const [progress, setProgress] = useState(0);
-  const [viewport, setViewport] = useState(() => ({
-    w: typeof window !== 'undefined' ? window.innerWidth : 1280,
-    h: typeof window !== 'undefined' ? window.innerHeight : 720,
-  }));
+  const [viewport, setViewport] = useState(() => getLogicalViewport());
 
   useEffect(() => {
     const onResize = () => {
-      setViewport({ w: window.innerWidth, h: window.innerHeight });
+      setViewport(getLogicalViewport());
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
@@ -49,19 +46,16 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
     };
   }, [onComplete]);
 
-  const isPortrait = viewport.h > viewport.w;
-  const imgMeta = isPortrait ? MOBILE_IMG : DESKTOP_IMG;
+  // Always present horizontal landscape layout even on portrait phone viewports
+  const imgMeta = DESKTOP_IMG;
   const scale = Math.max(viewport.w / imgMeta.w, viewport.h / imgMeta.h);
   const renderedW = imgMeta.w * scale;
   const renderedH = imgMeta.h * scale;
 
-  // Exact alignment with the candy-cane loading capsule in each artwork
-  const barWidth = Math.min(
-    viewport.w * 0.88,
-    renderedW * (isPortrait ? 0.675 : 0.398)
-  );
-  const barHeight = Math.max(24, renderedH * (isPortrait ? 0.032 : 0.048));
-  const barBottom = renderedH * (isPortrait ? 0.076 : 0.068);
+  // Exact alignment with the horizontal candy-cane loading capsule
+  const barWidth = Math.min(viewport.w * 0.88, renderedW * 0.398);
+  const barHeight = Math.max(24, renderedH * 0.048);
+  const barBottom = renderedH * 0.068;
 
   return (
     <div

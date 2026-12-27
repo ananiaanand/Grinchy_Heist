@@ -11,7 +11,28 @@ class StealthAudioEngine {
   private stepIdx = 0;
   private muted = false;
   private musicEnabled = true;
+  private atmosphereMode: 'festive' | 'mystery' = 'festive';
   private lastClickMs = 0;
+
+  // Eerie horror/mystery minor-key loop for the Grinch Origin backstory: [celestaHz, echoHz, darkBassHz, windWhoosh]
+  private readonly mysteryMelody: [number, number, number, boolean][] = [
+    [587.33, 0, 73.42, true],     // D5 / D2
+    [698.46, 587.33, 0, false],   // F5 / D5
+    [659.25, 0, 77.78, false],    // E5 / Eb2 (creepy minor-2nd tension)
+    [554.37, 659.25, 0, false],   // C#5 / E5
+    [440.0, 0, 69.3, true],       // A4 / C#2
+    [466.16, 440.0, 0, false],    // Bb4 / A4
+    [554.37, 0, 103.83, false],   // C#5 / G#2 (tritone chill)
+    [587.33, 440.0, 73.42, false],// D5 / D2
+    [698.46, 0, 73.42, true],     // F5 / D2
+    [622.25, 587.33, 0, false],   // Eb5 / D5
+    [554.37, 0, 69.3, false],     // C#5 / C#2
+    [440.0, 349.23, 0, false],    // A4 / F4
+    [392.0, 0, 65.41, true],      // G4 / C2
+    [415.3, 392.0, 0, false],     // G#4 / G4
+    [554.37, 0, 69.3, false],     // C#5 / C#2
+    [587.33, 293.66, 73.42, false],// D5 / D4 / D2
+  ];
 
   // Upbeat, bright C-Major festive Christmas arcade loop: [leadHz, harmonyHz, bassHz, sleighBell]
   private readonly cheerfulMelody: [number, number, number, boolean][] = [
@@ -222,6 +243,28 @@ class StealthAudioEngine {
     this.startMusic();
   }
 
+  public setAtmosphereMode(mode: 'festive' | 'mystery'): void {
+    if (this.atmosphereMode === mode) return;
+    this.atmosphereMode = mode;
+    this.stepIdx = 0;
+    if (this.isSoundOn()) {
+      this.stopMusic();
+      this.startMusic();
+    }
+  }
+
+  public setVoiceDucking(ducked: boolean): void {
+    if (!this.isSoundOn() || !this.ctx || !this.musicGain) return;
+    const now = this.ctx.currentTime;
+    const target = ducked ? 0.16 : 0.68;
+    this.musicGain.gain.cancelScheduledValues(now);
+    this.musicGain.gain.setTargetAtTime(target, now, 0.12);
+  }
+
+  public isAudioEnabled(): boolean {
+    return this.isSoundOn();
+  }
+
   public startMusic(): void {
     if (!this.isSoundOn() || this.musicTimer !== null) return;
     const ctx = this.ensureContext();
@@ -232,6 +275,22 @@ class StealthAudioEngine {
         this.stopMusic();
         return;
       }
+
+      if (this.atmosphereMode === 'mystery') {
+        const [celesta, echo, darkBass, coldWind] =
+          this.mysteryMelody[this.stepIdx % this.mysteryMelody.length];
+        this.stepIdx += 1;
+
+        if (celesta > 0) this.musicTone(celesta, 0.34, 'sine', 0.14);
+        if (echo > 0) this.musicTone(echo, 0.32, 'sine', 0.07, 0.11);
+        if (darkBass > 0) this.musicTone(darkBass, 0.52, 'sawtooth', 0.055);
+        if (coldWind) {
+          this.musicTone(146.83, 0.45, 'triangle', 0.06, 0.02);
+        }
+        this.musicTimer = window.setTimeout(tick, 340);
+        return;
+      }
+
       const [lead, harmony, bass, sleighBell] =
         this.cheerfulMelody[this.stepIdx % this.cheerfulMelody.length];
       this.stepIdx += 1;
@@ -517,6 +576,14 @@ class StealthAudioEngine {
     [0, 0.06, 0.12, 0.18, 0.25].forEach((delay, idx) => {
       this.tone(460 + idx * 75, 0.045, 'triangle', 0.16, delay, 310);
     });
+  }
+
+  public playDarkPotionTransform(): void {
+    if (!this.isSoundOn()) return;
+    this.triggerHaptic([20, 30, 35]);
+    this.tone(110, 0.55, 'sawtooth', 0.12, 0, 58);
+    this.tone(554.37, 0.22, 'sine', 0.16, 0.08, 783.99);
+    this.tone(698.46, 0.34, 'triangle', 0.14, 0.18, 415.3);
   }
 }
 

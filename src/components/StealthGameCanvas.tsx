@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   EyeOff,
   FlaskConical,
+  HelpCircle,
   KeyRound,
   Map as MapIcon,
   Maximize2,
@@ -11,6 +12,7 @@ import {
   Play,
   RotateCcw,
   Star,
+  Trophy,
   Zap,
 } from 'lucide-react';
 import {
@@ -43,13 +45,21 @@ import {
   drawRoomFloorTile,
 } from '../utils/homeInteriorArt';
 import { stealthAudio } from '../utils/stealthAudio';
+import { mapScreenDelta } from '../utils/orientation';
+import { GuideHand, WhiteGuideWidget } from './GuideHand';
+import { VictoryLeaderboardPreview } from './LeaderboardModal';
 
 interface StealthGameCanvasProps {
   level: LevelDef;
   saveData: StealthSaveData;
+  currentUserId?: string | null;
+  allowHandGuide?: boolean;
+  leaderboardRefreshKey?: number;
   onExitToLevels: () => void;
   onNextLevel: () => void;
   hasNextLevel: boolean;
+  onOpenLeaderboard?: () => void;
+  onCompleteHandGuide?: () => void;
   onCompleteLevel: (payload: {
     levelId: number;
     stars: number;
@@ -125,9 +135,14 @@ interface LootEcho {
 export function StealthGameCanvas({
   level,
   saveData,
+  currentUserId = null,
+  allowHandGuide = false,
+  leaderboardRefreshKey = 0,
   onExitToLevels,
   onNextLevel,
   hasNextLevel,
+  onOpenLeaderboard,
+  onCompleteHandGuide,
   onCompleteLevel,
 }: StealthGameCanvasProps) {
   const screenRef = useRef<HTMLDivElement | null>(null);
@@ -170,6 +185,12 @@ export function StealthGameCanvas({
   } | null>(null);
   const [restartSeed, setRestartSeed] = useState(0);
   const [showFullMap, setShowFullMap] = useState(false);
+  const [guideStep, setGuideStep] = useState(0);
+  const [guideVisible, setGuideVisible] = useState(() => Boolean(allowHandGuide && level.id === 1));
+  const guideStepRef = useRef(guideStep);
+  guideStepRef.current = guideStep;
+  const onCompleteHandGuideRef = useRef(onCompleteHandGuide);
+  onCompleteHandGuideRef.current = onCompleteHandGuide;
 
   const onExitToLevelsRef = useRef(onExitToLevels);
   onExitToLevelsRef.current = onExitToLevels;
@@ -266,6 +287,9 @@ export function StealthGameCanvas({
     const noiseMul = Math.max(0.4, (1 - initialSave.upgrades.stealth * 0.14) * bootsMul);
 
     const playerPos = tileCenter(level.spawn);
+    const spawnCenter = { x: playerPos.x, y: playerPos.y };
+    setGuideStep(0);
+    setGuideVisible(Boolean(allowHandGuide && level.id === 1));
     let playerFacingRad = 0;
     let walkPhase = 0;
     let potionsRemaining = 1 + (initialSave.vendingItems?.extraPotions ?? 0);
@@ -408,10 +432,9 @@ export function StealthGameCanvas({
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      // Resize canvas cleanly to fit parent container
-      const rect = canvas.getBoundingClientRect();
-      const viewW = Math.max(320, Math.round(rect.width));
-      const viewH = Math.max(300, Math.round(rect.height));
+      // Resize canvas cleanly to fit horizontal parent container (clientWidth/Height stays landscape even when CSS-rotated)
+      const viewW = Math.max(320, Math.round(canvas.clientWidth || 640));
+      const viewH = Math.max(240, Math.round(canvas.clientHeight || 360));
       if (canvas.width !== viewW || canvas.height !== viewH) {
         canvas.width = viewW;
         canvas.height = viewH;
@@ -477,6 +500,19 @@ export function StealthGameCanvas({
           playerPos.y = next.y;
           playerFacingRad = Math.atan2(my, mx);
           walkPhase += dt * (isSprinting ? 13.5 : 7.5);
+
+          if (
+            guideStepRef.current === 0 &&
+            Math.hypot(playerPos.x - spawnCenter.x, playerPos.y - spawnCenter.y) > 42
+          ) {
+            setGuideStep(1);
+            if (level.id === 1) {
+              onCompleteHandGuideRef.current?.();
+            }
+          }
+          if (guideStepRef.current === 2 && isSprinting) {
+            setGuideStep(3);
+          }
 
           // Spawn sprint dust & frosty speed sparks under goblin's bare feet!
           if (isSprinting) {
@@ -621,6 +657,7 @@ export function StealthGameCanvas({
               }
             } else if (!nearDoorIsLocked) {
               openedDoors.add(nearDoor.id);
+              if (guideStepRef.current === 1) setGuideStep(2);
               actionReachTimer = 0.25;
               spawnBurst(dc.x, dc.y, 6, ['#ffffff', '#fde68a'], 52, 'dust');
               stealthAudio.playDoor();
@@ -657,6 +694,7 @@ export function StealthGameCanvas({
             }
           } else if (nearHide) {
             hiddenSpotId = nearHide.id;
+            if (guideStepRef.current === 4) setGuideStep(5);
             hideBounce.set(nearHide.id, 1.0);
             const hc = tileCenter(nearHide.pos);
             playerPos.x = hc.x;
@@ -697,9 +735,17 @@ export function StealthGameCanvas({
           if (Math.hypot(lc.x - playerPos.x, lc.y - playerPos.y) < pickupRadius) {
             collectedLoot.add(item.id);
             const mult = 1 + saveDataRef.current.upgrades.bag * 0.15;
-            const val = Math.round(item.value * mult);
+            const val = Math.max(5, Math.round(item.value * 0.25 * mult));
             currentScore += val;
             setLootCount(collectedLoot.size);
+            if (guideStepRef.current <= 2 && collectedLoot.size >= 1) {
+              setGuideStep(3);
+            } else if (guideStepRef.current === 3 && collectedLoot.size >= 2) {
+              setGuideStep(4);
+            }
+            if (collectedLoot.size >= level.requiredLootCount) {
+              setGuideStep(5);
+            }
             setBagPulse(true);
             window.setTimeout(() => setBagPulse(false), 260);
             lootEchoes.push({ x: lc.x, y: lc.y, kind: item.kind, life: 0.48, maxLife: 0.48 });
@@ -721,6 +767,7 @@ export function StealthGameCanvas({
           if (potionsRemaining > 0 && invisibleTimer <= 0) {
             potionsRemaining -= 1;
             invisibleTimer = 6.0;
+            if (guideStepRef.current === 4) setGuideStep(5);
             setPotionsLeft(potionsRemaining);
             setInvisRemaining(6);
             actionReachTimer = 0.35;
@@ -1020,12 +1067,20 @@ export function StealthGameCanvas({
               Math.max(1, Math.round((lootShare + speedShare + stealthShare) * 10) / 10)
             );
 
-            const timeBonus = Math.max(0, Math.round((level.parTimeSec - finalTime) * 4));
-            const stealthBonus = undetected ? 200 : 0;
-            const totalScore = currentScore + timeBonus + stealthBonus;
-            const coinsEarned = Math.round(totalScore * 0.5) + Math.round(stars * 35);
-
             const curSave = saveDataRef.current;
+            const timeBonus = Math.max(0, Math.round(level.parTimeSec - finalTime));
+            const stealthBonus = undetected ? 50 : 0;
+            const totalScore = currentScore + timeBonus + stealthBonus;
+            const baseCoins =
+              25 +
+              (level.id - 1) * 7 +
+              Math.round(stars * 5) +
+              (allLoot ? 8 : 0) +
+              (undetected ? 6 : 0);
+            const coinsEarned = Math.round(
+              baseCoins * (1 + curSave.upgrades.bag * 0.15)
+            );
+
             const prevTotalScore = Object.values(curSave.records).reduce(
               (sum, r) => sum + (r.bestScore || 0),
               0
@@ -1132,11 +1187,8 @@ export function StealthGameCanvas({
         }
       }
 
-      // Dynamic Full-Screen Camera Zoom + 2-Finger Pinch / Full-House Overview
-      const isPortrait = viewH > viewW;
-      const baseZoom = isPortrait
-        ? Math.max(0.9, Math.min(1.65, viewW / (7.8 * TILE_SIZE)))
-        : Math.max(1.1, Math.min(2.6, Math.max(viewW / (13.5 * TILE_SIZE), viewH / (8.5 * TILE_SIZE))));
+      // Dynamic Full-Screen Horizontal Camera Zoom + 2-Finger Pinch / Full-House Overview (always landscape!)
+      const baseZoom = Math.max(1.1, Math.min(2.6, Math.max(viewW / (13.5 * TILE_SIZE), viewH / (8.5 * TILE_SIZE))));
       const fitAllZoom = Math.min(viewW / worldW, viewH / worldH) * 0.94;
       const desiredFactor = showFullMapRef.current
         ? Math.min(1, fitAllZoom / baseZoom)
@@ -1718,16 +1770,17 @@ export function StealthGameCanvas({
     return () => window.cancelAnimationFrame(animId);
   }, [level, restartSeed]);
 
-  // Virtual Joystick Pointer Handlers for Phone/Touch
+  // Virtual Joystick Pointer Handlers for Phone/Touch (mapped accurately inside rotated landscape frame)
   const updateJoystickFromPointer = (clientX: number, clientY: number) => {
     const base = joystickBaseRef.current;
     if (!base) return;
     const rect = base.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    const maxDist = rect.width * 0.42;
-    let dx = clientX - cx;
-    let dy = clientY - cy;
+    const maxDist = (base.clientWidth || rect.width) * 0.42;
+    const mapped = mapScreenDelta(clientX - cx, clientY - cy);
+    let dx = mapped.dx;
+    let dy = mapped.dy;
     const dist = Math.hypot(dx, dy);
     if (dist > maxDist) {
       dx = (dx / dist) * maxDist;
@@ -1841,7 +1894,7 @@ export function StealthGameCanvas({
 
           <button
             type="button"
-            className={`rb-circle-btn ${showFullMap ? 'active-map-btn' : ''}`}
+            className={`rb-circle-btn rb-map-btn ${showFullMap ? 'active-map-btn' : ''}`}
             aria-label="Toggle Full House Map"
             title="Pinch with 2 fingers or tap to view whole house!"
             onClick={() => {
@@ -1851,10 +1904,40 @@ export function StealthGameCanvas({
                 if (!next) pinchScaleRef.current = 1;
                 return next;
               });
+              if (guideStepRef.current === 3) setGuideStep(4);
             }}
           >
             <MapIcon size={18} />
+            {guideVisible && guideStep === 3 && <GuideHand mode="pinch" className="hud-btn-hand" />}
           </button>
+
+          <button
+            type="button"
+            className={`rb-circle-btn rb-guide-btn ${guideVisible ? 'active-map-btn' : ''}`}
+            aria-label="Toggle Beginner Guide"
+            title="Show White Beginner Guide"
+            onClick={() => {
+              stealthAudio.playClick();
+              setGuideVisible((v) => !v);
+            }}
+          >
+            <HelpCircle size={18} />
+          </button>
+
+          {onOpenLeaderboard && (
+            <button
+              type="button"
+              className="rb-circle-btn rb-lb-btn"
+              aria-label="Open Leaderboard"
+              title="Leaderboard"
+              onClick={() => {
+                stealthAudio.playClick();
+                onOpenLeaderboard();
+              }}
+            >
+              <Trophy size={18} />
+            </button>
+          )}
 
           <div className="rb-level-chip">
             <small>Lvl {level.id}</small>
@@ -1895,19 +1978,57 @@ export function StealthGameCanvas({
           </div>
         </div>
 
-        {/* Objective / Prompt Banner */}
-        <div className="stage-banner-top">
-          {quotaMet ? (
-            <span className="escape-ready-banner">
-              🛷 Quota Met! Escape via the Glowing Sleigh Exit!
-            </span>
-          ) : (
-            <span className="objective-banner">
-              Steal {level.requiredLootCount} Christmas Rewards ({level.loot.length} total)!
-            </span>
-          )}
-          {nearbyPrompt && <span className="context-prompt-pill">{nearbyPrompt}</span>}
-        </div>
+        {/* Prompt Banner (Quota Met Escape / Context Prompts) */}
+        {(quotaMet || nearbyPrompt) && (
+          <div className="stage-banner-top">
+            {quotaMet && (
+              <span className="escape-ready-banner">
+                🛷 Quota Met! Escape via the Glowing Sleigh Exit!
+                {guideVisible && guideStep === 5 && <GuideHand mode="point-up" className="banner-hand" />}
+              </span>
+            )}
+            {nearbyPrompt && <span className="context-prompt-pill">{nearbyPrompt}</span>}
+          </div>
+        )}
+
+        {guideVisible && phase === 'playing' && (
+          <WhiteGuideWidget
+            className="round-guide-dock"
+            stepText={`Round ${level.id} Guide • ${guideStep + 1}/6`}
+            title={
+              [
+                'Sneak with Joystick or Arrows',
+                'Open & Close Quiet Doors',
+                'Dodge Santa & Hold Sprint',
+                'Steal Rewards & Pinch Map',
+                'Use Potion & Hiding Spots',
+                'Escape to the Green Sleigh!',
+              ][guideStep] ?? 'Escape with Rewards!'
+            }
+            body={
+              guideStep === 0 ? (
+                <>Drag the glowing bottom-left <strong>Joystick</strong> (or press <strong>WASD / Arrows</strong>) to tiptoe down the hallway!</>
+              ) : guideStep === 1 ? (
+                <>Stand beside a door and tap <strong>HIDE/USE</strong> (or press <strong>E / Space</strong>). Closing doors blocks Santa&apos;s flashlight!</>
+              ) : guideStep === 2 ? (
+                <>Follow floor stars—they glow <strong>RED</strong> when Santa approaches! Avoid his yellow light beam and hold <strong>SPRINT</strong> (unlimited!) to dash past.</>
+              ) : guideStep === 3 ? (
+                <>Walk over sparkling gifts, cookies &amp; vault gems to fill your top-right bag. Pinch with 2 fingers or tap <strong>Map 🗺️</strong> to inspect the whole house!</>
+              ) : guideStep === 4 ? (
+                <>Stuck near Santa? Tap <strong>INVIS POTION</strong> (<strong>Q / F</strong>) once per house to turn invisible for 6s, or slip into a Tree/Wardrobe with <strong>HIDE/USE</strong>!</>
+              ) : (
+                <>Quota reached! Follow the green Sleigh exit marker back out the front entrance to finish Round {level.id} and unlock the next house!</>
+              )
+            }
+            nextLabel={guideStep < 5 ? 'Next →' : 'Got It! ✓'}
+            onNext={() => {
+              stealthAudio.playClick();
+              if (guideStep < 5) setGuideStep((s) => s + 1);
+              else setGuideVisible(false);
+            }}
+            onDismiss={() => setGuideVisible(false)}
+          />
+        )}
 
         {/* Robbery Bob Translucent Joystick + Sprint on Left, Potion + Hide/Use on Right */}
         <div className="mobile-controls-layer">
@@ -1936,6 +2057,7 @@ export function StealthGameCanvas({
                 className="virtual-joystick-knob rb-knob"
                 style={{ transform: `translate(${joyKnob.x}px, ${joyKnob.y}px)` }}
               />
+              {guideVisible && guideStep === 0 && <GuideHand mode="glide" className="joy-guide-hand" />}
             </div>
 
             <button
@@ -1957,6 +2079,7 @@ export function StealthGameCanvas({
             >
               <Zap size={22} />
               <span>SPRINT</span>
+              {guideVisible && guideStep === 2 && <GuideHand mode="tap" className="ctrl-guide-hand" />}
             </button>
           </div>
 
@@ -1979,6 +2102,7 @@ export function StealthGameCanvas({
                   ? `INVIS (${potionsLeft})`
                   : 'USED'}
               </span>
+              {guideVisible && guideStep === 4 && <GuideHand mode="tap" className="ctrl-guide-hand" />}
             </button>
             <button
               type="button"
@@ -1989,6 +2113,7 @@ export function StealthGameCanvas({
             >
               <EyeOff size={20} />
               <span>{isHidden ? 'EXIT' : 'HIDE/USE'}</span>
+              {guideVisible && guideStep === 1 && <GuideHand mode="tap" className="ctrl-guide-hand" />}
             </button>
           </div>
         </div>
@@ -2108,45 +2233,19 @@ export function StealthGameCanvas({
               <div className="victory-stats-box">
                 <div>
                   <span>⏱️ Time Taken</span>
-                  <strong>
-                    {victoryInfo.timeSec}s (Par {level.parTimeSec}s)
-                  </strong>
-                </div>
-                <div>
-                  <span>🎁 Prizes Stealed / Left</span>
-                  <strong>
-                    {victoryInfo.stolenLoot} Stolen • {victoryInfo.leftLoot} Left
-                  </strong>
-                </div>
-                <div>
-                  <span>💰 Loot + Time + Ghost Bonus</span>
-                  <strong>
-                    {victoryInfo.lootScore} + {victoryInfo.timeBonus} + {victoryInfo.stealthBonus}
-                  </strong>
+                  <strong>{victoryInfo.timeSec}s</strong>
                 </div>
                 <div className="coins-row">
-                  <span>✨ New Score Added</span>
-                  <strong>+{victoryInfo.addedScore} pts</strong>
-                </div>
-                <div>
-                  <span>🏆 Total Village Score</span>
-                  <strong>
-                    {victoryInfo.prevTotalScore} → {victoryInfo.newTotalScore}
-                  </strong>
-                </div>
-                <div className="coins-row">
-                  <span>🪙 Candy Coins Added</span>
-                  <strong>
-                    {victoryInfo.prevCoins} → {victoryInfo.newCoins} (+{victoryInfo.coinsEarned})
-                  </strong>
+                  <span>🏆 Total Score</span>
+                  <strong>{victoryInfo.newTotalScore}</strong>
                 </div>
               </div>
 
-              {hasNextLevel && (
-                <div className="unlock-next-pill">
-                  🔓 House #{level.id + 1} Automatically Unlocked!
-                </div>
-              )}
+              <VictoryLeaderboardPreview
+                currentUserId={currentUserId}
+                refreshToken={leaderboardRefreshKey}
+                onOpenFull={() => onOpenLeaderboard?.()}
+              />
 
               <div className="modal-btn-col">
                 {hasNextLevel && (

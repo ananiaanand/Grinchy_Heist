@@ -1,6 +1,7 @@
 import { StealthSaveData, UpgradeLevels } from '../types/stealth';
 
 export const STEALTH_STORAGE_KEY = 'grinch_robbery_bob_xmas_v1';
+export const FRESH_RESET_EPOCH_KEY = 'grinchy_bob_fresh_reset_v3';
 
 export const UPGRADE_DEFS: {
   key: keyof UpgradeLevels;
@@ -14,28 +15,28 @@ export const UPGRADE_DEFS: {
     title: 'Turbo Fur Claws',
     description: 'Increases sneaky walk & sprint speed on 2 legs.',
     icon: '🐾',
-    costs: [180, 380, 700],
+    costs: [150, 340, 620],
   },
   {
     key: 'stealth',
     title: 'Soft Velvet Nails',
     description: 'Reduces footstep noise radius & slows guard spotting.',
     icon: '🤫',
-    costs: [200, 420, 750],
+    costs: [170, 380, 680],
   },
   {
     key: 'stamina',
     title: 'Eggnog Turbo Dash',
     description: 'Boosts your unlimited sprint dash speed by +8% per level.',
     icon: '⚡',
-    costs: [160, 350, 650],
+    costs: [140, 310, 580],
   },
   {
     key: 'bag',
     title: 'Santa Sack Multiplier',
     description: 'Earn +15% bonus Candy Coins per upgrade level!',
     icon: '🎁',
-    costs: [220, 480, 850],
+    costs: [200, 440, 780],
   },
 ];
 
@@ -124,4 +125,34 @@ export function saveStealthData(save: StealthSaveData): void {
   } catch {
     // Ignore private browsing / quota failures
   }
+}
+
+/**
+ * One-time local reset so old pre-update saves (such as Level 3 progress on this computer)
+ * start cleanly from Level 1 while preserving new progress saved afterwards.
+ */
+export function applyFreshStartResetOnce(): void {
+  try {
+    if (window.localStorage.getItem(FRESH_RESET_EPOCH_KEY) !== '1') {
+      window.localStorage.removeItem(STEALTH_STORAGE_KEY);
+      window.localStorage.setItem(FRESH_RESET_EPOCH_KEY, '1');
+    }
+  } catch {
+    // Ignore private browsing / storage restrictions
+  }
+}
+
+/**
+ * Erases all local game progress on this browser and restarts from Level 1.
+ */
+export function resetAllStealthProgress(): StealthSaveData {
+  const fresh = createDefaultStealthSave();
+  try {
+    window.localStorage.removeItem(STEALTH_STORAGE_KEY);
+    window.localStorage.setItem(FRESH_RESET_EPOCH_KEY, '1');
+    window.localStorage.setItem(STEALTH_STORAGE_KEY, JSON.stringify(fresh));
+  } catch {
+    // Ignore storage failures
+  }
+  return fresh;
 }

@@ -765,29 +765,26 @@ export function drawChristmasGuard(
   ctx.save();
   ctx.translate(0, 2);
   ctx.rotate(facingRad);
-  // Arm sleeve
-  ctx.fillStyle =
-    kind === 'grandma'
-      ? '#6b21a8'
-      : kind === 'elf'
-      ? '#146B45'
-      : kind === 'nutcracker'
-      ? '#b91c1c'
-      : '#7f4f24';
+  // Crimson Santa coat sleeve with fluffy white cuff
+  ctx.fillStyle = '#D62828';
   ctx.beginPath();
-  ctx.roundRect(4, -2.5, 11, 5, 2.5);
+  ctx.roundRect(4, -2.6, 10, 5.2, 2.5);
+  ctx.fill();
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.roundRect(11.5, -3.1, 2.6, 6.2, 1.2);
   ctx.fill();
   // Torch / Flashlight handle & flared lens tip
   ctx.fillStyle = '#1e293b';
   ctx.strokeStyle = '#111827';
   ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.roundRect(12, -2.6, 7.5, 5.2, 1.5);
+  ctx.roundRect(13.5, -2.6, 6.5, 5.2, 1.5);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = '#f59e0b';
   ctx.beginPath();
-  ctx.roundRect(18, -3.5, 3.2, 7, 1);
+  ctx.roundRect(18.5, -3.5, 3.2, 7, 1);
   ctx.fill();
   // Bright glowing torch emitter beam root
   ctx.fillStyle = 'rgba(255, 232, 128, 0.52)';
@@ -800,226 +797,194 @@ export function drawChristmasGuard(
   ctx.fill();
   ctx.restore();
 
-  if (kind === 'elf') {
-    // Elf Security Guard
-    ctx.fillStyle = '#146B45';
-    ctx.beginPath();
-    ctx.roundRect(-10, -4, 20, 17, 6);
-    ctx.fill();
-    ctx.fillStyle = '#D62828';
-    ctx.fillRect(-10, 4, 20, 3.8);
-    ctx.fillStyle = '#ffd8be';
-    ctx.beginPath();
-    ctx.arc(0, -11, 9, 0, Math.PI * 2);
-    ctx.fill();
-    // Eyes looking in facing direction (hidden when facing straight up)
-    if (dirY > -0.45) {
-      ctx.fillStyle = '#111827';
-      ctx.beginPath();
-      ctx.arc(dirX * 3.5 - 2.5, -11 + dirY * 1.6, 1.3, 0, Math.PI * 2);
-      ctx.arc(dirX * 3.5 + 2.5, -11 + dirY * 1.6, 1.3, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = '#D62828';
-    ctx.beginPath();
-    ctx.moveTo(-10, -15);
-    ctx.lineTo(dirX * -3, -29);
-    ctx.lineTo(10, -15);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#FFD166';
-    ctx.beginPath();
-    ctx.arc(dirX * -3, -29, 3, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (kind === 'nutcracker') {
-    // Nutcracker Sentry
-    ctx.fillStyle = '#D62828';
-    ctx.beginPath();
-    ctx.roundRect(-11, -5, 22, 18, 4);
-    ctx.fill();
-    ctx.fillStyle = '#FFD166';
-    ctx.fillRect(-13, -5, 26, 4);
-    ctx.fillRect(-3, -2, 6, 14);
-    ctx.fillStyle = '#ffe5d9';
-    ctx.beginPath();
-    ctx.arc(0, -12, 8.5, 0, Math.PI * 2);
-    ctx.fill();
-    if (dirY > -0.45) {
-      ctx.fillStyle = '#111827';
-      ctx.beginPath();
-      ctx.arc(dirX * 3 - 2.3, -12 + dirY * 1.4, 1.2, 0, Math.PI * 2);
-      ctx.arc(dirX * 3 + 2.3, -12 + dirY * 1.4, 1.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = '#14213D';
-    ctx.fillRect(-8, -32, 16, 16);
-    ctx.fillStyle = '#FFD166';
-    ctx.fillRect(-9, -18, 18, 3);
-  } else if (kind === 'grandma') {
-    // Festive Christmas Grandma — full 4-way orientation proportional to her torch direction!
-    const facingUp = dirY < -0.45;
-    const facingSide = !facingUp && Math.abs(dirX) >= 0.38;
-    const sideSign = dirX >= 0 ? 1 : -1;
+  // Every guard is dressed as Santa Claus with full 4-way orientation proportional to torch direction!
+  void kind;
+  const facingUp = dirY < -0.45;
+  const facingSide = !facingUp && Math.abs(dirX) >= 0.38;
+  const sideSign = dirX >= 0 ? 1 : -1;
 
-    // Quilted purple cardigan & crimson apron trim
-    ctx.fillStyle = '#7e22ce';
-    ctx.strokeStyle = '#1f2937';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.roundRect(-10.5, -5, 21, 17, 8);
-    ctx.fill();
-    ctx.stroke();
+  // Plump red Santa suit coat
+  ctx.fillStyle = '#D62828';
+  ctx.strokeStyle = '#1f2937';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.roundRect(-11.5, -5.5, 23, 18.5, 8);
+  ctx.fill();
+  ctx.stroke();
 
-    // Cream shawl (back/collar) + apron facing forward/side
-    ctx.fillStyle = '#fef3c7';
-    ctx.beginPath();
-    ctx.roundRect(-8.5, -6, 17, facingUp ? 7 : 8.5, 4);
-    ctx.fill();
-    if (!facingUp) {
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(facingSide ? sideSign * -2 : -7, 5.5, facingSide ? 9 : 14, 3.8);
-    }
+  // White fur collar & bottom hem trim
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.roundRect(-9.5, -6.5, 19, 4.2, 2.5);
+  ctx.roundRect(-10.8, 9.8, 21.6, 3.6, 2);
+  ctx.fill();
 
-    // Head base
-    ctx.fillStyle = facingUp ? '#e2e8f0' : '#fde2d2';
+  if (!facingUp) {
+    // Front vertical white fur coat strip
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(facingSide ? sideSign * 3.5 - 2.2 : -2.3, -4, 4.6, 15.5);
+  }
+
+  // Black leather belt & bright golden buckle
+  ctx.fillStyle = '#111827';
+  ctx.fillRect(-11.2, 3.2, 22.4, 3.8);
+  if (!facingUp) {
+    ctx.fillStyle = '#FFD166';
+    ctx.strokeStyle = '#92400e';
+    ctx.lineWidth = 1;
+    const bx = facingSide ? sideSign * 3.5 - 2.6 : -2.8;
+    ctx.fillRect(bx, 2.5, 5.6, 5.2);
+    ctx.strokeRect(bx, 2.5, 5.6, 5.2);
+  }
+
+  // Santa Head
+  ctx.fillStyle = facingUp ? '#e2e8f0' : '#fde2d2';
+  ctx.strokeStyle = '#1f2937';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.arc(0, -13, 9.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  if (facingUp) {
+    // Back of Santa head: white hair under crimson Santa hat with rear pom-pom
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.arc(0, -13, 8.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Red hat crown tapering up
+    ctx.fillStyle = '#D62828';
     ctx.strokeStyle = '#1f2937';
     ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.arc(0, -13, 9.0, 0, Math.PI * 2);
+    ctx.moveTo(-9.5, -16);
+    ctx.quadraticCurveTo(0, -34, 6, -24);
+    ctx.lineTo(9.5, -16);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Silver-white Grandma hair & directional hair bun!
-    ctx.fillStyle = '#e2e8f0';
-    ctx.strokeStyle = '#475569';
-    ctx.lineWidth = 1.2;
-    if (facingUp) {
-      // Back of head: full silver hair + low centered bun + red holly bow
-      ctx.beginPath();
-      ctx.arc(0, -13, 9.0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(0, -21.5, 5.4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#D62828';
-      ctx.beginPath();
-      ctx.moveTo(0, -20.5);
-      ctx.lineTo(-5.5, -23.5);
-      ctx.lineTo(-5.5, -17.5);
-      ctx.closePath();
-      ctx.moveTo(0, -20.5);
-      ctx.lineTo(5.5, -23.5);
-      ctx.lineTo(5.5, -17.5);
-      ctx.closePath();
-      ctx.fill();
-    } else if (facingSide) {
-      // Left/Right side profile: hair sweeps to back side, bun sits at back, glasses & nose point toward sideSign!
-      ctx.beginPath();
-      ctx.arc(-sideSign * 1.5, -14.5, 8.6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      // Exposed face side facing direction of torch
-      ctx.fillStyle = '#fde2d2';
-      ctx.beginPath();
-      ctx.arc(sideSign * 2.8, -12.2, 6.2, 0, Math.PI * 2);
-      ctx.fill();
-      // Hair bun behind head opposite facing direction
-      ctx.fillStyle = '#e2e8f0';
-      ctx.beginPath();
-      ctx.arc(-sideSign * 8.5, -17.5, 4.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      // Red holly bow on bun
-      ctx.fillStyle = '#D62828';
-      ctx.beginPath();
-      ctx.arc(-sideSign * 6.5, -21.5, 2.4, 0, Math.PI * 2);
-      ctx.fill();
-      // Profile spectacles + pupil + rosy cheek facing torch direction
-      ctx.strokeStyle = '#92400e';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(sideSign * 5.2, -12.5, 2.4, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = '#1f2937';
-      ctx.beginPath();
-      ctx.arc(sideSign * 6.0, -12.5, 0.9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fb7185';
-      ctx.beginPath();
-      ctx.arc(sideSign * 4.2, -9.2, 1.5, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      // Facing down: top curly hair arch + top bun + both glasses
-      ctx.beginPath();
-      ctx.arc(0, -15, 9.0, Math.PI * 0.85, Math.PI * 2.15);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(0, -23.2, 5.0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#D62828';
-      ctx.beginPath();
-      ctx.moveTo(0, -21.8);
-      ctx.lineTo(-5.2, -24.5);
-      ctx.lineTo(-5.2, -19.0);
-      ctx.closePath();
-      ctx.moveTo(0, -21.8);
-      ctx.lineTo(5.2, -24.5);
-      ctx.lineTo(5.2, -19.0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#16a34a';
-      ctx.beginPath();
-      ctx.arc(0, -21.8, 1.7, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = '#92400e';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(-3.5, -11.5, 2.4, 0, Math.PI * 2);
-      ctx.arc(3.5, -11.5, 2.4, 0, Math.PI * 2);
-      ctx.moveTo(-1.1, -11.5);
-      ctx.lineTo(1.1, -11.5);
-      ctx.stroke();
-      ctx.fillStyle = '#1f2937';
-      ctx.beginPath();
-      ctx.arc(-3.3, -11.2, 0.9, 0, Math.PI * 2);
-      ctx.arc(3.7, -11.2, 0.9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fb7185';
-      ctx.beginPath();
-      ctx.arc(-5.4, -8.4, 1.5, 0, Math.PI * 2);
-      ctx.arc(5.4, -8.4, 1.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  } else {
-    // Reindeer Enforcer
-    ctx.fillStyle = '#7f4f24';
+    // White fur hat brim + pom-pom
+    ctx.fillStyle = '#f8fafc';
     ctx.beginPath();
-    ctx.roundRect(-11, -4, 22, 17, 7);
+    ctx.roundRect(-10.5, -18.5, 21, 5.2, 2.6);
     ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(6.5, -24, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (facingSide) {
+    // Side profile facing torch direction!
+    // White back-hair & ear behind side face
+    ctx.fillStyle = '#f1f5f9';
+    ctx.beginPath();
+    ctx.arc(-sideSign * 3.5, -13.5, 6.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Bushy white Santa beard jutting toward torch side
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(sideSign * 3.2, -7.2, 6.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Twinkling eye, rosy cheek & button nose pointing toward sideSign
+    ctx.fillStyle = '#111827';
+    ctx.beginPath();
+    ctx.arc(sideSign * 5.2, -13.5, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fb7185';
+    ctx.beginPath();
+    ctx.arc(sideSign * 8.4, -11.4, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Fluffy white mustache profile
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(sideSign * 6.4, -9.2, 3.8, 1.8, sideSign * 0.25, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Red Santa hat flopping backward opposite torch direction
     ctx.fillStyle = '#D62828';
-    ctx.fillRect(-8, -3, 16, 11);
-    ctx.fillStyle = '#9c6644';
+    ctx.strokeStyle = '#1f2937';
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.arc(0, -12, 9.5, 0, Math.PI * 2);
+    ctx.moveTo(-sideSign * 9.5, -16);
+    ctx.quadraticCurveTo(-sideSign * 3, -33, -sideSign * 11, -24);
+    ctx.lineTo(sideSign * 9.5, -16);
+    ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#d4a373';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(-5, -20);
-    ctx.lineTo(-11, -30);
-    ctx.moveTo(5, -20);
-    ctx.lineTo(11, -30);
     ctx.stroke();
-    ctx.fillStyle = '#ff2a2a';
+
+    ctx.fillStyle = '#f8fafc';
     ctx.beginPath();
-    ctx.arc(dirX * 6, -11 + dirY * 3, 3.3, 0, Math.PI * 2);
+    ctx.roundRect(-10.5, -18.5, 21, 5.0, 2.5);
     ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(-sideSign * 11.2, -23.6, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    // Facing forward/down: full Santa beard, mustache, rosy cheeks, eyes & Santa hat!
+    // Bushy white Santa beard
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(0, -6.8, 8.6, 0, Math.PI);
+    ctx.arc(-4.6, -8.5, 4.4, 0, Math.PI * 2);
+    ctx.arc(4.6, -8.5, 4.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Eyes tracking facing vector slightly
+    ctx.fillStyle = '#111827';
+    ctx.beginPath();
+    ctx.arc(dirX * 2.2 - 3.0, -13.2, 1.3, 0, Math.PI * 2);
+    ctx.arc(dirX * 2.2 + 3.0, -13.2, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rosy cheeks & Santa nose
+    ctx.fillStyle = '#fb7185';
+    ctx.beginPath();
+    ctx.arc(-5.4, -10.8, 1.6, 0, Math.PI * 2);
+    ctx.arc(5.4, -10.8, 1.6, 0, Math.PI * 2);
+    ctx.arc(dirX * 1.5, -10.6, 2.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Fluffy white mustache curls
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(-3.2, -8.8, 3.6, 1.8, -0.2, 0, Math.PI * 2);
+    ctx.ellipse(3.2, -8.8, 3.6, 1.8, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Red Santa hat + white fur brim & pom-pom
+    ctx.fillStyle = '#D62828';
+    ctx.strokeStyle = '#1f2937';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(-9.5, -16);
+    ctx.quadraticCurveTo(0, -34, 8.5, -24);
+    ctx.lineTo(9.5, -16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.roundRect(-10.5, -18.5, 21, 5.2, 2.6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(8.8, -23.8, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
   }
 
   // State Indicator (! or ?)

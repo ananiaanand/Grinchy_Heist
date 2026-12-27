@@ -146,94 +146,108 @@ export function createTownhouseFacadeTexture(opts: TownhouseBuildOptions): THREE
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;
 
+  // Warm Alpine dark timber siding + stone foundation + wood cross-beams
   ctx.fillStyle = opts.facadeColor;
   ctx.fillRect(0, 0, w, h);
 
-  // Clapboard / brick grain
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
-  for (let y = 10; y < h; y += 14) {
-    for (let x = (y % 28 === 0 ? 6 : 18); x < w; x += 24) {
-      ctx.fillRect(x, y, 12, 5);
-    }
+  // Horizontal weathered wooden plank grain
+  for (let y = 0; y < h - 96; y += 16) {
+    ctx.fillStyle = y % 32 === 0 ? 'rgba(0, 0, 0, 0.22)' : 'rgba(255, 255, 255, 0.04)';
+    ctx.fillRect(0, y, w, 3);
   }
 
-  ctx.fillStyle = opts.trimColor;
-  ctx.fillRect(0, 0, 12, h);
-  ctx.fillRect(w - 12, 0, 12, h);
-
-  const floorHeight = Math.floor((h - 120) / opts.floors);
-  for (let f = 0; f < opts.floors; f += 1) {
-    const fy = 26 + f * floorHeight;
-    ctx.fillStyle = opts.trimColor;
-    ctx.fillRect(6, fy - 6, w - 12, 7);
-
-    const winW = 48;
-    const winH = Math.min(70, floorHeight - 22);
-    for (let col = 0; col < 3; col += 1) {
-      const wx = 30 + col * 74;
-      const wy = fy + 9;
-
-      // White/cream Nordic arched or rectangular window frame
-      ctx.fillStyle = '#f8fafc';
+  // Rustic cobblestone foundation base band at bottom
+  const foundY = h - 94;
+  ctx.fillStyle = '#3b4252';
+  ctx.fillRect(0, foundY, w, 94);
+  for (let sy = foundY + 6; sy < h; sy += 22) {
+    for (let sx = (sy % 44 === 0 ? 4 : 18); sx < w; sx += 34) {
+      ctx.fillStyle = (sx + sy) % 3 === 0 ? '#4c566a' : '#2e3440';
       ctx.beginPath();
-      ctx.roundRect(wx - 4, wy - 5, winW + 8, winH + 9, [16, 16, 2, 2]);
-      ctx.fill();
-
-      if (opts.unlocked) {
-        const grad = ctx.createLinearGradient(wx, wy, wx, wy + winH);
-        grad.addColorStop(0, '#fff4bd');
-        grad.addColorStop(0.6, '#ffbb47');
-        grad.addColorStop(1, '#d97706');
-        ctx.fillStyle = grad;
-      } else {
-        ctx.fillStyle = '#142033';
-      }
-      ctx.beginPath();
-      ctx.roundRect(wx, wy, winW, winH, [12, 12, 0, 0]);
-      ctx.fill();
-
-      // White window muntins (matching Image 1 windows!)
-      ctx.strokeStyle = '#f1f5f9';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(wx + winW / 2, wy);
-      ctx.lineTo(wx + winW / 2, wy + winH);
-      ctx.moveTo(wx, wy + winH * 0.4);
-      ctx.lineTo(wx + winW, wy + winH * 0.4);
-      ctx.moveTo(wx, wy + winH * 0.72);
-      ctx.lineTo(wx + winW, wy + winH * 0.72);
-      ctx.stroke();
-
-      // Snow-dusted pine garland + red berries on windowsill
-      ctx.fillStyle = '#14532d';
-      ctx.fillRect(wx - 5, wy + winH - 2, winW + 10, 9);
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(wx - 4, wy + winH - 3, winW + 8, 3);
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath();
-      ctx.arc(wx + 9, wy + winH + 3, 2.5, 0, Math.PI * 2);
-      ctx.arc(wx + winW / 2, wy + winH + 3, 2.5, 0, Math.PI * 2);
-      ctx.arc(wx + winW - 9, wy + winH + 3, 2.5, 0, Math.PI * 2);
+      ctx.roundRect(sx, sy, 28, 17, 5);
       ctx.fill();
     }
   }
 
-  // Ground floor arched doorway + side display windows
-  const groundY = h - 108;
-  ctx.fillStyle = opts.trimColor;
-  ctx.fillRect(8, groundY - 8, w - 16, 10);
+  // Timber frame corner beams & middle belt
+  ctx.fillStyle = '#24150d';
+  ctx.fillRect(0, 0, 14, h);
+  ctx.fillRect(w - 14, 0, 14, h);
+  ctx.fillRect(0, foundY - 6, w, 10);
 
-  for (const sideX of [22, w - 74]) {
-    ctx.fillStyle = opts.unlocked ? '#ffd07b' : '#142033';
-    ctx.fillRect(sideX, groundY + 14, 52, 70);
-    ctx.strokeStyle = '#f8fafc';
+  // Upper cozy cottage windows (warm glowing candlelight amber)
+  const upperWinY = 66;
+  const winW = 54;
+  const winH = 84;
+  for (const wx of [34, w - 34 - winW]) {
+    ctx.fillStyle = '#24150d';
+    ctx.beginPath();
+    ctx.roundRect(wx - 7, upperWinY - 7, winW + 14, winH + 14, [18, 18, 4, 4]);
+    ctx.fill();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.roundRect(wx - 3, upperWinY - 3, winW + 6, winH + 6, [15, 15, 2, 2]);
+    ctx.fill();
+
+    if (opts.unlocked) {
+      const grad = ctx.createLinearGradient(wx, upperWinY, wx, upperWinY + winH);
+      grad.addColorStop(0, '#fff7c2');
+      grad.addColorStop(0.55, '#ffb703');
+      grad.addColorStop(1, '#d97706');
+      ctx.fillStyle = grad;
+    } else {
+      ctx.fillStyle = '#142033';
+    }
+    ctx.beginPath();
+    ctx.roundRect(wx, upperWinY, winW, winH, [12, 12, 0, 0]);
+    ctx.fill();
+
+    // Window mullions
+    ctx.strokeStyle = '#fef3c7';
     ctx.lineWidth = 3;
-    ctx.strokeRect(sideX, groundY + 14, 52, 70);
+    ctx.beginPath();
+    ctx.moveTo(wx + winW / 2, upperWinY);
+    ctx.lineTo(wx + winW / 2, upperWinY + winH);
+    ctx.moveTo(wx, upperWinY + winH * 0.45);
+    ctx.lineTo(wx + winW, upperWinY + winH * 0.45);
+    ctx.stroke();
+
+    // Snow-dusted sill pine garland + red berries
+    ctx.fillStyle = '#14532d';
+    ctx.fillRect(wx - 6, upperWinY + winH - 2, winW + 12, 10);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(wx - 5, upperWinY + winH - 4, winW + 10, 4);
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(wx + 12, upperWinY + winH + 4, 2.8, 0, Math.PI * 2);
+    ctx.arc(wx + winW - 12, upperWinY + winH + 4, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Ground-floor cottage side windows + warm wooden arched front door
+  const groundY = foundY - 46;
+  for (const sideX of [24, w - 76]) {
+    ctx.fillStyle = opts.unlocked ? '#ffcf6b' : '#142033';
+    ctx.beginPath();
+    ctx.roundRect(sideX, groundY + 12, 52, 74, 8);
+    ctx.fill();
+    ctx.strokeStyle = '#24150d';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(sideX + 26, groundY + 12);
+    ctx.lineTo(sideX + 26, groundY + 86);
+    ctx.moveTo(sideX, groundY + 49);
+    ctx.lineTo(sideX + 52, groundY + 49);
+    ctx.stroke();
   }
 
   const doorX = w / 2 - 34;
-  const doorY = groundY + 10;
-  ctx.fillStyle = opts.unlocked ? '#ffb703' : '#334155';
+  const doorY = groundY + 4;
+  ctx.fillStyle = opts.unlocked ? '#d97706' : '#334155';
   ctx.beginPath();
   ctx.moveTo(doorX, h);
   ctx.lineTo(doorX, doorY + 26);
@@ -242,22 +256,22 @@ export function createTownhouseFacadeTexture(opts: TownhouseBuildOptions): THREE
   ctx.closePath();
   ctx.fill();
   ctx.strokeStyle = '#f8fafc';
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 4.5;
   ctx.stroke();
 
   if (!opts.unlocked) {
     ctx.font = '32px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('🔒', w / 2, doorY + 58);
+    ctx.fillText('🔒', w / 2, doorY + 62);
   } else {
     ctx.strokeStyle = '#15803d';
     ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.arc(w / 2, doorY + 46, 13, 0, Math.PI * 2);
+    ctx.arc(w / 2, doorY + 50, 14, 0, Math.PI * 2);
     ctx.stroke();
     ctx.fillStyle = '#dc2626';
     ctx.beginPath();
-    ctx.arc(w / 2, doorY + 34, 4, 0, Math.PI * 2);
+    ctx.arc(w / 2, doorY + 37, 4.5, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -310,132 +324,371 @@ export function createHouseSignTexture(opts: TownhouseBuildOptions): THREE.Canva
   return tex;
 }
 
-function addGableRoof(
+interface SharedVillageParts {
+  islandSnowMat: THREE.MeshStandardMaterial;
+  islandMainGeo: THREE.CylinderGeometry;
+  islandLobeGeo: THREE.SphereGeometry;
+  roofSnowMat: THREE.MeshStandardMaterial;
+  chimneyMat: THREE.MeshStandardMaterial;
+  chimneyGeo: THREE.BoxGeometry;
+  chimneyCapGeo: THREE.BoxGeometry;
+  atticFrameMat: THREE.MeshStandardMaterial;
+  atticFrameGeo: THREE.TorusGeometry;
+  atticPaneMat: THREE.MeshBasicMaterial;
+  atticPaneGeo: THREE.CircleGeometry;
+  glowOrbGeo: THREE.SphereGeometry;
+  smokeUnitGeo: THREE.SphereGeometry;
+  treeLeafMat: THREE.MeshStandardMaterial;
+  treeTrunkMat: THREE.MeshStandardMaterial;
+  treeTrunkGeo: THREE.CylinderGeometry;
+  treeLayers: Array<{ leafGeo: THREE.ConeGeometry; snowGeo: THREE.ConeGeometry; y: number }>;
+  snowmanBodyGeo: THREE.SphereGeometry;
+  snowmanHeadGeo: THREE.SphereGeometry;
+  snowmanHatGeo: THREE.CylinderGeometry;
+  snowmanHatMat: THREE.MeshStandardMaterial;
+}
+
+let cachedParts: SharedVillageParts | null = null;
+function getSharedVillageParts(): SharedVillageParts {
+  if (cachedParts) return cachedParts;
+  const tiers = [
+    { r: 1.05, h: 1.3, y: 1.1 },
+    { r: 0.82, h: 1.15, y: 1.9 },
+    { r: 0.58, h: 1.0, y: 2.6 },
+    { r: 0.35, h: 0.85, y: 3.15 },
+  ];
+  cachedParts = {
+    islandSnowMat: new THREE.MeshStandardMaterial({ color: '#eef5fc', roughness: 0.9, metalness: 0.02 }),
+    islandMainGeo: new THREE.CylinderGeometry(0.88, 1.0, 0.44, 18),
+    islandLobeGeo: new THREE.SphereGeometry(1, 10, 7),
+    roofSnowMat: new THREE.MeshStandardMaterial({ color: '#f8fbff', roughness: 0.68 }),
+    chimneyMat: new THREE.MeshStandardMaterial({ color: '#4b5563', roughness: 0.9 }),
+    chimneyGeo: new THREE.BoxGeometry(0.86, 2.7, 0.86),
+    chimneyCapGeo: new THREE.BoxGeometry(1.06, 0.24, 1.06),
+    atticFrameMat: new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.5 }),
+    atticFrameGeo: new THREE.TorusGeometry(0.38, 0.06, 6, 14),
+    atticPaneMat: new THREE.MeshBasicMaterial({ color: '#ffe49e' }),
+    atticPaneGeo: new THREE.CircleGeometry(0.36, 12),
+    glowOrbGeo: new THREE.SphereGeometry(1.25, 10, 8),
+    smokeUnitGeo: new THREE.SphereGeometry(1, 8, 6),
+    treeLeafMat: new THREE.MeshStandardMaterial({ color: '#14492b', roughness: 0.88 }),
+    treeTrunkMat: new THREE.MeshStandardMaterial({ color: '#3b1d0a', roughness: 0.9 }),
+    treeTrunkGeo: new THREE.CylinderGeometry(0.14, 0.2, 0.65, 6),
+    treeLayers: tiers.map((tr) => ({
+      leafGeo: new THREE.ConeGeometry(tr.r, tr.h, 9),
+      snowGeo: new THREE.ConeGeometry(tr.r * 0.86, tr.h * 0.45, 9),
+      y: tr.y,
+    })),
+    snowmanBodyGeo: new THREE.SphereGeometry(0.32, 8, 6),
+    snowmanHeadGeo: new THREE.SphereGeometry(0.22, 8, 6),
+    snowmanHatGeo: new THREE.CylinderGeometry(0.14, 0.16, 0.22, 7),
+    snowmanHatMat: new THREE.MeshStandardMaterial({ color: '#111827' }),
+  };
+  return cachedParts;
+}
+
+/**
+ * Builds a rounded powdery 3D snow-island base mound cradling a village cottage or shop,
+ * eliminating flat blocky boxes sitting directly on a flat ground plane.
+ */
+function addSnowIslandMound(group: THREE.Group, radiusX: number, radiusZ: number): void {
+  const parts = getSharedVillageParts();
+
+  const mainMound = new THREE.Mesh(parts.islandMainGeo, parts.islandSnowMat);
+  mainMound.scale.set(radiusX, 1, radiusZ);
+  mainMound.position.y = 0.21;
+  mainMound.receiveShadow = true;
+  group.add(mainMound);
+
+  const driftOffsets = [
+    [-radiusX * 0.62, radiusZ * 0.45, 1.45],
+    [radiusX * 0.66, radiusZ * 0.35, 1.55],
+    [-radiusX * 0.45, -radiusZ * 0.52, 1.35],
+    [radiusX * 0.52, -radiusZ * 0.48, 1.4],
+  ];
+  for (const [dx, dz, dr] of driftOffsets) {
+    const lobe = new THREE.Mesh(parts.islandLobeGeo, parts.islandSnowMat);
+    lobe.scale.set(dr * 1.25, dr * 0.28, dr * 1.05);
+    lobe.position.set(dx, 0.14, dz);
+    lobe.receiveShadow = true;
+    group.add(lobe);
+  }
+}
+
+/**
+ * Adds a steep alpine A-frame snow-blanketed cottage roof, front dormer gable with glowing circular attic window,
+ * stone chimney, colorful aura glow halo, and animated smoke puffs (`name = 'chimneySmoke'`).
+ */
+function addAlpineSnowRoofAndChimney(
   group: THREE.Group,
   width: number,
   depth: number,
   height: number,
-  gableStyle: TownhouseBuildOptions['gableStyle'],
   roofColor: string,
-  trimColor: string,
-  sideColor: string
+  wallColor: string,
+  smokeColor: string,
+  seed: number
 ): void {
-  const roofMat = new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.8 });
-  const trimMat = new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.7 });
-  const snowMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.65 });
-  const sideMat = new THREE.MeshStandardMaterial({ color: sideColor, roughness: 0.85 });
+  const parts = getSharedVillageParts();
+  const overhangX = width * 0.62;
+  const roofPeak = 3.85;
+  const roofLen = depth + 1.1;
 
-  if (gableStyle === 'stepped') {
-    for (let step = 0; step < 3; step += 1) {
-      const sw = width - step * 1.45;
-      const sh = 0.85;
-      const stepMesh = new THREE.Mesh(new THREE.BoxGeometry(sw, sh, depth * 0.94), trimMat);
-      stepMesh.position.y = height + sh / 2 + step * 0.82;
-      group.add(stepMesh);
+  // Extruded triangular gable body filled in matching chalet wall material
+  const gableShape = new THREE.Shape();
+  gableShape.moveTo(-width * 0.5, 0);
+  gableShape.lineTo(width * 0.5, 0);
+  gableShape.lineTo(0, roofPeak);
+  gableShape.closePath();
+  const gableGeo = new THREE.ExtrudeGeometry(gableShape, {
+    depth: depth * 0.96,
+    bevelEnabled: false,
+  });
+  gableGeo.translate(0, 0, -depth * 0.48);
+  const wallMat = new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.85 });
+  const gableMesh = new THREE.Mesh(gableGeo, wallMat);
+  gableMesh.position.y = height - 0.04;
+  group.add(gableMesh);
 
-      const snowCap = new THREE.Mesh(new THREE.BoxGeometry(sw + 0.16, 0.24, depth * 0.96), snowMat);
-      snowCap.position.y = height + sh + step * 0.82 + 0.08;
-      group.add(snowCap);
-    }
-  } else if (gableStyle === 'bell') {
-    const gable = new THREE.Mesh(new THREE.ConeGeometry(width * 0.56, 3.2, 4), roofMat);
-    gable.rotation.y = Math.PI / 4;
-    gable.position.y = height + 1.6;
-    group.add(gable);
+  // Dark shingle slate roof slabs overhanging both slopes
+  const slopeLen = Math.hypot(overhangX, roofPeak + 0.35);
+  const slopeAngle = Math.atan2(roofPeak + 0.35, overhangX);
+  const roofMat = new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.82 });
+  const snowMat = parts.roofSnowMat;
 
-    const finial = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.12, 0.36, 1.3, 8),
-      new THREE.MeshStandardMaterial({ color: '#FFD166', metalness: 0.4, roughness: 0.3 })
+  for (const side of [-1, 1]) {
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(slopeLen, 0.22, roofLen), roofMat);
+    slab.position.set(side * (overhangX * 0.5), height + (roofPeak - 0.15) * 0.5, 0);
+    slab.rotation.z = -side * slopeAngle;
+    group.add(slab);
+
+    // Thick pillowy snow blanket draped along each roof slope
+    const snowSlab = new THREE.Mesh(
+      new THREE.BoxGeometry(slopeLen + 0.18, 0.3, roofLen + 0.14),
+      snowMat
     );
-    finial.position.y = height + 3.3;
-    group.add(finial);
-  } else {
-    const prism = new THREE.Mesh(new THREE.ConeGeometry(width * 0.69, 3.5, 4), roofMat);
-    prism.rotation.y = Math.PI / 4;
-    prism.position.y = height + 1.75;
-    group.add(prism);
+    snowSlab.position.set(side * (overhangX * 0.5 + 0.06), height + (roofPeak - 0.15) * 0.5 + 0.2, 0);
+    snowSlab.rotation.z = -side * slopeAngle;
+    group.add(snowSlab);
 
-    const snowRoof = new THREE.Mesh(new THREE.ConeGeometry(width * 0.71, 0.75, 4), snowMat);
-    snowRoof.rotation.y = Math.PI / 4;
-    snowRoof.position.y = height + 3.18;
-    group.add(snowRoof);
+    // Soft sculpted snowdrifts along lower eaves
+    const eaveRoll = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, roofLen + 0.2, 8), snowMat);
+    eaveRoll.rotation.x = Math.PI / 2;
+    eaveRoll.position.set(side * overhangX, height - 0.12, 0);
+    group.add(eaveRoll);
   }
 
-  const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.75, 2.0, 0.75), sideMat);
-  chimney.position.set(width * 0.28, height + 2.3, -depth * 0.22);
+  // Snow ridge cap beam along the apex
+  const ridgeCap = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, roofLen + 0.22, 8), snowMat);
+  ridgeCap.rotation.x = Math.PI / 2;
+  ridgeCap.position.set(0, height + roofPeak + 0.14, 0);
+  group.add(ridgeCap);
+
+  // Front Protruding Dormer Gable with glowing Circular Attic Window (matching Image 1!)
+  const dormerGroup = new THREE.Group();
+  const dormW = 2.05;
+  const dormH = 1.6;
+  const dormShape = new THREE.Shape();
+  dormShape.moveTo(-dormW * 0.5, 0);
+  dormShape.lineTo(dormW * 0.5, 0);
+  dormShape.lineTo(0, dormH);
+  dormShape.closePath();
+  const dormGeo = new THREE.ExtrudeGeometry(dormShape, { depth: 1.5, bevelEnabled: false });
+  const dormBody = new THREE.Mesh(dormGeo, wallMat);
+  dormBody.position.set(0, height + 0.25, depth * 0.44);
+  dormerGroup.add(dormBody);
+
+  // Dormer snow roof eaves
+  const dormSlopeLen = Math.hypot(dormW * 0.58, dormH + 0.15);
+  const dormAngle = Math.atan2(dormH + 0.15, dormW * 0.58);
+  for (const side of [-1, 1]) {
+    const dSnow = new THREE.Mesh(new THREE.BoxGeometry(dormSlopeLen, 0.2, 1.85), snowMat);
+    dSnow.position.set(side * (dormW * 0.29), height + 0.25 + dormH * 0.52, depth * 0.44 + 0.78);
+    dSnow.rotation.z = -side * dormAngle;
+    dormerGroup.add(dSnow);
+  }
+
+  // Glowing Circular Attic Window inside the front dormer gable
+  const winFrame = new THREE.Mesh(parts.atticFrameGeo, parts.atticFrameMat);
+  winFrame.position.set(0, height + 0.86, depth * 0.44 + 1.52);
+  dormerGroup.add(winFrame);
+
+  const winPane = new THREE.Mesh(parts.atticPaneGeo, parts.atticPaneMat);
+  winPane.position.set(0, height + 0.86, depth * 0.44 + 1.51);
+  dormerGroup.add(winPane);
+  group.add(dormerGroup);
+
+  // Tall Rustic Stone Chimney + Vibrant Colored Glow Halo + Rising Smoke Plume
+  const sideMult = seed % 2 === 0 ? 1 : -1;
+  const cx = sideMult * (width * 0.25);
+  const cz = -depth * 0.12;
+  const chimTopY = height + roofPeak + 0.95;
+
+  const chimney = new THREE.Mesh(parts.chimneyGeo, parts.chimneyMat);
+  chimney.position.set(cx, chimTopY - 1.25, cz);
   group.add(chimney);
+
+  const chimCap = new THREE.Mesh(parts.chimneyCapGeo, snowMat);
+  chimCap.position.set(cx, chimTopY + 0.12, cz);
+  group.add(chimCap);
+
+  // Glowing magical chimney aura halo (cyan / emerald / coral / gold)
+  const glowOrb = new THREE.Mesh(
+    parts.glowOrbGeo,
+    new THREE.MeshBasicMaterial({
+      color: smokeColor,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    })
+  );
+  glowOrb.position.set(cx, chimTopY + 0.75, cz);
+  group.add(glowOrb);
+
+  // Animated rising chimney smoke puffs (shared sphere geometry scaled smoothly)
+  const smokeGroup = new THREE.Group();
+  smokeGroup.name = 'chimneySmoke';
+  smokeGroup.position.set(cx, chimTopY + 0.35, cz);
+  smokeGroup.userData.seed = seed * 1.37;
+  for (let i = 0; i < 6; i += 1) {
+    const baseR = 0.44 + i * 0.08;
+    const puff = new THREE.Mesh(
+      parts.smokeUnitGeo,
+      new THREE.MeshBasicMaterial({
+        color: smokeColor,
+        transparent: true,
+        opacity: Math.max(0.14, 0.44 - i * 0.05),
+        depthWrite: false,
+      })
+    );
+    puff.userData.phase = i / 6;
+    puff.userData.baseR = baseR;
+    puff.scale.setScalar(baseR);
+    smokeGroup.add(puff);
+  }
+  group.add(smokeGroup);
 }
 
 /**
- * Builds an ornate 3D heist house with realistic wrought-iron porch lanterns, snowy steps & potted trees
- * so every house looks specific and players can walk completely 360° around it!
+ * Adds cozy flanking snow-dusted conifers + mini snowman beside a cottage snow island (shared geometries).
+ */
+function addFlankingCottageTrees(group: THREE.Group, spanX: number, frontZ: number, seed: number): void {
+  const parts = getSharedVillageParts();
+  const treePositions = [
+    [-spanX * 0.72, frontZ * 0.55, 1.0],
+    [spanX * 0.72, frontZ * 0.62, 0.92],
+    [-spanX * 0.58, -frontZ * 0.42, 0.78],
+  ];
+
+  for (const [tx, tz, sc] of treePositions) {
+    const tGroup = new THREE.Group();
+    const trunk = new THREE.Mesh(parts.treeTrunkGeo, parts.treeTrunkMat);
+    trunk.position.y = 0.32;
+    tGroup.add(trunk);
+
+    for (const tr of parts.treeLayers) {
+      const cone = new THREE.Mesh(tr.leafGeo, parts.treeLeafMat);
+      cone.position.y = tr.y;
+      tGroup.add(cone);
+
+      const sCap = new THREE.Mesh(tr.snowGeo, parts.roofSnowMat);
+      sCap.position.y = tr.y + 0.24;
+      tGroup.add(sCap);
+    }
+
+    tGroup.position.set(tx, 0.22, tz);
+    tGroup.scale.setScalar(sc);
+    group.add(tGroup);
+  }
+
+  // Cheerful tiny snowman standing beside the porch on alternate cottages
+  if (seed % 2 === 0) {
+    const sm = new THREE.Group();
+    const b1 = new THREE.Mesh(parts.snowmanBodyGeo, parts.roofSnowMat);
+    b1.position.y = 0.52;
+    sm.add(b1);
+    const b2 = new THREE.Mesh(parts.snowmanHeadGeo, parts.roofSnowMat);
+    b2.position.y = 0.94;
+    sm.add(b2);
+    const hat = new THREE.Mesh(parts.snowmanHatGeo, parts.snowmanHatMat);
+    hat.position.y = 1.2;
+    sm.add(hat);
+    sm.position.set(spanX * 0.34, 0, frontZ * 0.88);
+    group.add(sm);
+  }
+}
+
+/**
+ * Builds an ornate 3D alpine Christmas cottage with rounded snow island mound, snow-blanketed gable roof,
+ * circular dormer window, colored chimney glow & animated smoke, plus lanterns and snow-laden trees.
  */
 export function buildOrnateTownhouse(opts: TownhouseBuildOptions): THREE.Group {
   const group = new THREE.Group();
-  const width = 5.8;
-  const depth = 5.8;
-  const height = 8.4 + (opts.floors - 3) * 1.9;
+  const width = 5.4;
+  const depth = 5.2;
+  const height = 4.65;
+
+  addSnowIslandMound(group, 4.45, 4.15);
 
   const facadeTex = createTownhouseFacadeTexture(opts);
-  const sideMat = new THREE.MeshStandardMaterial({ color: opts.facadeColor, roughness: 0.85 });
+  const sideMat = new THREE.MeshStandardMaterial({ color: opts.facadeColor, roughness: 0.88 });
   const frontMat = new THREE.MeshStandardMaterial({
     map: facadeTex,
     emissive: new THREE.Color(opts.unlocked ? '#3d2204' : '#000000'),
-    emissiveIntensity: opts.unlocked ? 0.5 : 0,
-    roughness: 0.72,
+    emissiveIntensity: opts.unlocked ? 0.45 : 0,
+    roughness: 0.78,
   });
 
   const body = new THREE.Mesh(
     new THREE.BoxGeometry(width, height, depth),
     [sideMat, sideMat, sideMat, sideMat, frontMat, sideMat]
   );
-  body.position.y = height / 2;
+  body.position.y = height / 2 + 0.18;
   body.castShadow = true;
   body.receiveShadow = true;
   group.add(body);
 
-  addGableRoof(group, width, depth, height, opts.gableStyle, opts.roofColor, opts.trimColor, opts.facadeColor);
+  const smokeColors = ['#fb7185', '#38bdf8', '#34d399', '#fbbf24', '#c084fc'];
+  const smokeColor = opts.unlocked ? smokeColors[opts.houseNumber % smokeColors.length] : '#94a3b8';
 
-  // Two realistic wrought-iron wall lanterns flanking the front door (keep dynamic PointLight strictly on next target house for 45-house FPS!)
-  for (const lx of [-1.7, 1.7]) {
+  addAlpineSnowRoofAndChimney(
+    group,
+    width,
+    depth,
+    height + 0.18,
+    opts.roofColor,
+    opts.facadeColor,
+    smokeColor,
+    opts.houseNumber
+  );
+  addFlankingCottageTrees(group, width, depth, opts.houseNumber);
+
+  // Two realistic wrought-iron wall lanterns flanking the front cottage door
+  for (const lx of [-1.6, 1.6]) {
     const lantern = buildRealisticLantern(
       'bracket',
       opts.unlocked ? '#ffaa33' : '#475569',
       opts.isNextTarget && lx < 0
     );
-    lantern.position.set(lx, 2.35, depth / 2 + 0.35);
+    lantern.position.set(lx, 2.25, depth / 2 + 0.36);
     group.add(lantern);
   }
 
-  // Snowy porch steps & twin frosted mini-pines beside the entrance (matching Image 1!)
+  // Cobblestone porch steps sitting neatly into the snow island
   const steps = new THREE.Mesh(
-    new THREE.BoxGeometry(2.5, 0.24, 0.85),
-    new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.85 })
+    new THREE.BoxGeometry(2.35, 0.28, 0.9),
+    new THREE.MeshStandardMaterial({ color: '#64748b', roughness: 0.85 })
   );
-  steps.position.set(0, 0.12, depth / 2 + 0.42);
+  steps.position.set(0, 0.28, depth / 2 + 0.45);
   group.add(steps);
-
-  for (const tx of [-2.25, 2.25]) {
-    const pot = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.24, 0.2, 0.35, 8),
-      new THREE.MeshStandardMaterial({ color: '#78350f' })
-    );
-    pot.position.set(tx, 0.18, depth / 2 + 0.48);
-    group.add(pot);
-    const shrub = new THREE.Mesh(
-      new THREE.ConeGeometry(0.42, 1.1, 8),
-      new THREE.MeshStandardMaterial({ color: '#14532d' })
-    );
-    shrub.position.set(tx, 0.85, depth / 2 + 0.48);
-    group.add(shrub);
-  }
 
   const signTex = createHouseSignTexture(opts);
   const signMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.3, 1.2),
+    new THREE.PlaneGeometry(3.15, 1.12),
     new THREE.MeshBasicMaterial({ map: signTex, transparent: true })
   );
-  signMesh.position.set(0, 3.65, depth / 2 + 0.15);
+  signMesh.position.set(0, 3.6, depth / 2 + 0.2);
   group.add(signMesh);
 
   if (opts.unlocked) {
@@ -443,11 +696,11 @@ export function buildOrnateTownhouse(opts: TownhouseBuildOptions): THREE.Group {
       color: opts.isNextTarget ? '#ff4d6d' : '#FFD166',
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.9,
     });
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.38, 28), ringMat);
     ring.rotation.x = -Math.PI / 2;
-    ring.position.set(0, 0.04, depth / 2 + 1.55);
+    ring.position.set(0, 0.28, depth / 2 + 1.85);
     ring.name = 'portalRing';
     group.add(ring);
   }
@@ -465,75 +718,78 @@ export function buildOrnateTownhouse(opts: TownhouseBuildOptions): THREE.Group {
  */
 export function buildDedicatedShop(kind: DedicatedStoreKind, title: string): THREE.Group {
   const store = new THREE.Group();
-  const width = 6.2;
-  const depth = 5.8;
-  const height = 9.0;
+  const width = 5.8;
+  const depth = 5.2;
+  const height = 5.25;
+
+  addSnowIslandMound(store, 4.65, 4.2);
 
   const palettes: Record<DedicatedStoreKind, { wall: string; roof: string; accent: string; ring: string; icon: string }> = {
-    potion: { wall: '#312e81', roof: '#1e1b4b', accent: '#72efdd', ring: '#72efdd', icon: '🧪' },
-    dress: { wall: '#831843', roof: '#500724', accent: '#f9a8d4', ring: '#f472b6', icon: '👗' },
-    equipment: { wall: '#1f2937', roof: '#0f172a', accent: '#fbbf24', ring: '#fbbf24', icon: '🗝️' },
-    snacks: { wall: '#9a3412', roof: '#431407', accent: '#fde047', ring: '#38b000', icon: '🥨' },
-    arcade: { wall: '#14532d', roof: '#052e16', accent: '#ff4d6d', ring: '#ff4d6d', icon: '🎯' },
+    potion: { wall: '#2e1f4d', roof: '#1e1b4b', accent: '#38bdf8', ring: '#72efdd', icon: '🧪' },
+    dress: { wall: '#5c1d38', roof: '#3b0720', accent: '#f472b6', ring: '#f472b6', icon: '👗' },
+    equipment: { wall: '#262f3b', roof: '#0f172a', accent: '#fbbf24', ring: '#fbbf24', icon: '🗝️' },
+    snacks: { wall: '#6e2812', roof: '#3f1307', accent: '#34d399', ring: '#38b000', icon: '🥨' },
+    arcade: { wall: '#18422b', roof: '#052e16', accent: '#fb7185', ring: '#ff4d6d', icon: '🎯' },
   };
   const pal = palettes[kind];
 
-  // Storefront canvas
+  // Storefront alpine chalet timber canvas
   const c = document.createElement('canvas');
   c.width = 256;
-  c.height = 512;
+  c.height = 384;
   const ctx = c.getContext('2d')!;
   ctx.fillStyle = pal.wall;
-  ctx.fillRect(0, 0, 256, 512);
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(0, 0, 12, 512);
-  ctx.fillRect(244, 0, 12, 512);
+  ctx.fillRect(0, 0, 256, 384);
+  for (let y = 0; y < 384; y += 16) {
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    ctx.fillRect(0, y, 256, 3);
+  }
+  ctx.fillStyle = '#24150d';
+  ctx.fillRect(0, 0, 14, 384);
+  ctx.fillRect(242, 0, 14, 384);
 
-  // Upper windows
-  for (let f = 0; f < 2; f += 1) {
-    const fy = 30 + f * 116;
-    for (let col = 0; col < 3; col += 1) {
-      const wx = 30 + col * 74;
-      ctx.fillStyle = '#ffe599';
-      ctx.fillRect(wx, fy, 46, 68);
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(wx, fy, 46, 68);
-    }
+  // Upper cozy cottage windows
+  for (const wx of [34, 174]) {
+    ctx.fillStyle = '#ffe599';
+    ctx.beginPath();
+    ctx.roundRect(wx, 34, 48, 66, 10);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3;
+    ctx.stroke();
   }
 
-  // Shop header & bright display window
+  // Shop header & bright boutique display window
   ctx.fillStyle = '#0f172a';
-  ctx.fillRect(16, 272, 224, 226);
+  ctx.fillRect(16, 134, 224, 232);
   ctx.fillStyle = pal.accent;
-  ctx.fillRect(22, 278, 212, 46);
+  ctx.fillRect(22, 140, 212, 46);
   ctx.fillStyle = '#0f172a';
   ctx.font = `bold 24px ${GRINCH_FONT}`;
   ctx.textAlign = 'center';
-  ctx.fillText(`${pal.icon} ${title.toUpperCase()}`, 128, 309);
+  ctx.fillText(`${pal.icon} ${title.toUpperCase()}`, 128, 171);
 
-  const winGrad = ctx.createLinearGradient(0, 330, 0, 490);
+  const winGrad = ctx.createLinearGradient(0, 192, 0, 356);
   winGrad.addColorStop(0, '#fff3b0');
   winGrad.addColorStop(1, '#f59e0b');
   ctx.fillStyle = winGrad;
-  ctx.fillRect(26, 332, 204, 154);
+  ctx.fillRect(26, 194, 204, 160);
 
   ctx.font = '56px sans-serif';
-  ctx.fillText(pal.icon, 128, 412);
+  ctx.fillText(pal.icon, 128, 276);
 
-  // Festive window poster ribbon in Grinch Heist lettering
   ctx.fillStyle = '#14213D';
-  ctx.fillRect(34, 444, 188, 34);
+  ctx.fillRect(34, 310, 188, 34);
   ctx.strokeStyle = '#FFD166';
   ctx.lineWidth = 2;
-  ctx.strokeRect(34, 444, 188, 34);
+  ctx.strokeRect(34, 310, 188, 34);
   ctx.fillStyle = '#FFD166';
   ctx.font = `bold 20px ${GRINCH_FONT}`;
-  ctx.fillText('GRINCH HEIST SPECIAL!', 128, 468);
+  ctx.fillText('GRINCH HEIST SPECIAL!', 128, 334);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  const sideMat = new THREE.MeshStandardMaterial({ color: pal.wall, roughness: 0.8 });
+  const sideMat = new THREE.MeshStandardMaterial({ color: pal.wall, roughness: 0.85 });
   const frontMat = new THREE.MeshStandardMaterial({
     map: tex,
     emissive: new THREE.Color(pal.wall),
@@ -544,15 +800,17 @@ export function buildDedicatedShop(kind: DedicatedStoreKind, title: string): THR
     new THREE.BoxGeometry(width, height, depth),
     [sideMat, sideMat, sideMat, sideMat, frontMat, sideMat]
   );
-  body.position.y = height / 2;
+  body.position.y = height / 2 + 0.18;
   body.castShadow = true;
   store.add(body);
 
-  addGableRoof(store, width, depth, height, 'bell', pal.roof, '#f8fafc', pal.wall);
+  const shopSeed = kind === 'potion' ? 1 : kind === 'dress' ? 2 : kind === 'equipment' ? 3 : kind === 'snacks' ? 4 : 5;
+  addAlpineSnowRoofAndChimney(store, width, depth, height + 0.18, pal.roof, pal.wall, pal.accent, shopSeed);
+  addFlankingCottageTrees(store, width, depth, shopSeed);
 
   // Realistic glowing lantern matching the store theme!
   const lantern = buildRealisticLantern('bracket', pal.accent, true);
-  lantern.position.set(-2.1, 2.5, depth / 2 + 0.35);
+  lantern.position.set(-2.0, 2.35, depth / 2 + 0.36);
   store.add(lantern);
 
   // If this is the Snack & Stamina Vending Store, place an actual 3D Vending Machine right outside!
@@ -561,14 +819,14 @@ export function buildDedicatedShop(kind: DedicatedStoreKind, title: string): THR
       new THREE.BoxGeometry(1.1, 2.2, 0.85),
       new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.4 })
     );
-    mach.position.set(2.1, 1.1, depth / 2 + 0.55);
+    mach.position.set(2.05, 1.25, depth / 2 + 0.55);
     store.add(mach);
 
     const glass = new THREE.Mesh(
       new THREE.PlaneGeometry(0.76, 1.35),
       new THREE.MeshBasicMaterial({ color: '#fde047' })
     );
-    glass.position.set(2.1, 1.28, depth / 2 + 0.99);
+    glass.position.set(2.05, 1.43, depth / 2 + 0.99);
     store.add(glass);
   }
 
@@ -582,7 +840,7 @@ export function buildDedicatedShop(kind: DedicatedStoreKind, title: string): THR
     })
   );
   ring.rotation.x = -Math.PI / 2;
-  ring.position.set(0, 0.05, depth / 2 + 1.55);
+  ring.position.set(0, 0.28, depth / 2 + 1.85);
   ring.name = 'portalRing';
   store.add(ring);
 
@@ -590,7 +848,7 @@ export function buildDedicatedShop(kind: DedicatedStoreKind, title: string): THR
 }
 
 /**
- * Builds scenic non-enterable shops along the boulevard.
+ * Builds scenic alpine winter cottages along the shop side of the boulevard.
  */
 export function buildScenicShop(
   kind: ScenicShopKind,
@@ -600,48 +858,51 @@ export function buildScenicShop(
   roofColor: string
 ): THREE.Group {
   const group = new THREE.Group();
-  const width = 5.4;
-  const depth = 5.6;
-  const height = 8.8;
+  const width = 5.2;
+  const depth = 5.0;
+  const height = 4.9;
+
+  addSnowIslandMound(group, 4.3, 3.9);
 
   const c = document.createElement('canvas');
   c.width = 256;
-  c.height = 512;
+  c.height = 384;
   const ctx = c.getContext('2d')!;
   ctx.fillStyle = facadeColor;
-  ctx.fillRect(0, 0, 256, 512);
+  ctx.fillRect(0, 0, 256, 384);
+  for (let y = 0; y < 384; y += 16) {
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.fillRect(0, y, 256, 3);
+  }
   ctx.fillStyle = trimColor;
-  ctx.fillRect(0, 0, 12, 512);
-  ctx.fillRect(244, 0, 12, 512);
+  ctx.fillRect(0, 0, 12, 384);
+  ctx.fillRect(244, 0, 12, 384);
 
-  for (let f = 0; f < 2; f += 1) {
-    const fy = 28 + f * 120;
-    for (let col = 0; col < 3; col += 1) {
-      const wx = 28 + col * 74;
-      ctx.fillStyle = '#ffcf70';
-      ctx.fillRect(wx, fy, 46, 70);
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(wx, fy, 46, 70);
-    }
+  for (const wx of [34, 174]) {
+    ctx.fillStyle = '#ffcf70';
+    ctx.beginPath();
+    ctx.roundRect(wx, 32, 48, 66, 10);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3;
+    ctx.stroke();
   }
 
   ctx.fillStyle = '#291a10';
-  ctx.fillRect(14, 278, 228, 220);
+  ctx.fillRect(14, 138, 228, 232);
   ctx.fillStyle = '#ffdf9a';
-  ctx.fillRect(24, 318, 208, 170);
+  ctx.fillRect(24, 178, 208, 182);
   ctx.fillStyle = kind === 'dress' ? '#831843' : kind === 'food' ? '#991b1b' : '#14532d';
-  ctx.fillRect(14, 278, 228, 40);
+  ctx.fillRect(14, 138, 228, 40);
   ctx.fillStyle = '#FFD166';
   ctx.font = `bold 23px ${GRINCH_FONT}`;
   ctx.textAlign = 'center';
-  ctx.fillText(shopName, 128, 306);
+  ctx.fillText(shopName, 128, 166);
 
   const icon = kind === 'dress' ? '👗🧥' : kind === 'food' ? '🥐🍰' : '🧸🚂';
   ctx.font = '48px sans-serif';
-  ctx.fillText(icon, 128, 404);
+  ctx.fillText(icon, 128, 268);
 
-  // Scenic window poster banner in matching Grinch Heist text style
   const posterLabel =
     kind === 'dress'
       ? 'WINTER HEIST FASHIONS'
@@ -649,28 +910,39 @@ export function buildScenicShop(
       ? 'FRESH YULETIDE TREATS'
       : 'NORTH POLE TOY MART';
   ctx.fillStyle = kind === 'dress' ? '#831843' : kind === 'food' ? '#991b1b' : '#14532d';
-  ctx.fillRect(32, 444, 192, 34);
+  ctx.fillRect(32, 314, 192, 34);
   ctx.fillStyle = '#FFD166';
   ctx.font = `bold 18px ${GRINCH_FONT}`;
-  ctx.fillText(posterLabel, 128, 467);
+  ctx.fillText(posterLabel, 128, 337);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const sideMat = new THREE.MeshStandardMaterial({ color: facadeColor, roughness: 0.85 });
-  const frontMat = new THREE.MeshStandardMaterial({ map: tex, emissive: '#3d2204', emissiveIntensity: 0.45 });
+  const frontMat = new THREE.MeshStandardMaterial({ map: tex, emissive: '#3d2204', emissiveIntensity: 0.42 });
 
   const body = new THREE.Mesh(
     new THREE.BoxGeometry(width, height, depth),
     [sideMat, sideMat, sideMat, sideMat, frontMat, sideMat]
   );
-  body.position.y = height / 2;
+  body.position.y = height / 2 + 0.18;
   body.castShadow = true;
   group.add(body);
 
-  addGableRoof(group, width, depth, height, 'stepped', roofColor, trimColor, facadeColor);
+  const scenicSeed = kind === 'dress' ? 7 : kind === 'food' ? 8 : 9;
+  addAlpineSnowRoofAndChimney(
+    group,
+    width,
+    depth,
+    height + 0.18,
+    roofColor,
+    facadeColor,
+    '#ffe082',
+    scenicSeed
+  );
+  addFlankingCottageTrees(group, width, depth, scenicSeed);
 
   const lantern = buildRealisticLantern('bracket', '#ffaa33', false);
-  lantern.position.set(1.9, 2.5, depth / 2 + 0.32);
+  lantern.position.set(1.85, 2.35, depth / 2 + 0.34);
   group.add(lantern);
 
   return group;
@@ -1248,6 +1520,35 @@ export function buildVintageHolidayCar(bodyColor: string): {
     lamp.position.set(1.92, 0.72, hz);
     car.add(lamp);
     headlights.push(lamp);
+
+    // Subtle warm snow beam glow projecting ahead of car onto the cobbles
+    const beam = new THREE.Mesh(
+      new THREE.ConeGeometry(0.65, 2.3, 12, 1, true),
+      new THREE.MeshBasicMaterial({
+        color: '#fef08a',
+        transparent: true,
+        opacity: 0.14,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+      })
+    );
+    beam.rotation.z = -Math.PI / 2;
+    beam.position.set(3.05, 0.62, hz);
+    car.add(beam);
+  }
+
+  // Gift boxes strapped atop the holiday car roof!
+  for (const [gx, gc] of [
+    [-0.45, '#dc2626'],
+    [0.08, '#16a34a'],
+  ] as const) {
+    const gift = new THREE.Mesh(
+      new THREE.BoxGeometry(0.46, 0.34, 0.46),
+      new THREE.MeshStandardMaterial({ color: gc, roughness: 0.65 })
+    );
+    gift.position.set(gx, 1.94, 0);
+    car.add(gift);
   }
 
   const wheelGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.24, 14);
@@ -1362,18 +1663,22 @@ export function buildStreetLamp(): THREE.Group {
  * Special Christmas Trees replacing dark boundary edges around the 3D Christmas Village.
  */
 export function createSpecialChristmasTreeFactory(): (scale?: number, variant?: number) => THREE.Group {
-  const trunkGeo = new THREE.CylinderGeometry(0.26, 0.38, 1.15, 7);
-  const tier1Geo = new THREE.ConeGeometry(2.05, 2.5, 10);
-  const tier2Geo = new THREE.ConeGeometry(1.6, 2.2, 10);
-  const tier3Geo = new THREE.ConeGeometry(1.1, 1.85, 10);
-  const snowCapGeo = new THREE.ConeGeometry(1.14, 0.55, 10);
-  const orbGeo = new THREE.SphereGeometry(0.14, 6, 6);
-  const starGeo = new THREE.OctahedronGeometry(0.36, 0);
+  const trunkGeo = new THREE.CylinderGeometry(0.24, 0.38, 1.2, 9);
+  const tier1Geo = new THREE.ConeGeometry(2.05, 2.15, 14);
+  const tier2Geo = new THREE.ConeGeometry(1.66, 1.95, 14);
+  const tier3Geo = new THREE.ConeGeometry(1.26, 1.75, 14);
+  const tier4Geo = new THREE.ConeGeometry(0.86, 1.5, 14);
+  const snow1Geo = new THREE.ConeGeometry(1.88, 0.75, 14);
+  const snow2Geo = new THREE.ConeGeometry(1.5, 0.68, 14);
+  const snow3Geo = new THREE.ConeGeometry(1.12, 0.62, 14);
+  const snow4Geo = new THREE.ConeGeometry(0.75, 0.56, 14);
+  const orbGeo = new THREE.SphereGeometry(0.13, 6, 6);
+  const starGeo = new THREE.OctahedronGeometry(0.32, 0);
 
-  const trunkMat = new THREE.MeshStandardMaterial({ color: '#451a03', roughness: 0.9 });
-  const pineDarkMat = new THREE.MeshStandardMaterial({ color: '#14532d', roughness: 0.85 });
-  const pineBrightMat = new THREE.MeshStandardMaterial({ color: '#166534', roughness: 0.82 });
-  const snowMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.7 });
+  const trunkMat = new THREE.MeshStandardMaterial({ color: '#3b1d0a', roughness: 0.92 });
+  const pineDarkMat = new THREE.MeshStandardMaterial({ color: '#114428', roughness: 0.88 });
+  const pineBrightMat = new THREE.MeshStandardMaterial({ color: '#155834', roughness: 0.84 });
+  const snowMat = new THREE.MeshStandardMaterial({ color: '#f4f8fd', roughness: 0.74 });
   const starMat = new THREE.MeshBasicMaterial({ color: '#ffe066' });
   const orbMats = ['#ef4444', '#FFD166', '#38bdf8', '#fb7185', '#ffffff'].map(
     (c) => new THREE.MeshBasicMaterial({ color: c })
@@ -1384,39 +1689,34 @@ export function createSpecialChristmasTreeFactory(): (scale?: number, variant?: 
     const leafMat = variant % 2 === 0 ? pineDarkMat : pineBrightMat;
 
     const trunk = new THREE.Mesh(trunkGeo, trunkMat);
-    trunk.position.y = 0.55;
+    trunk.position.y = 0.58;
     group.add(trunk);
 
-    const t1 = new THREE.Mesh(tier1Geo, leafMat);
-    t1.position.y = 2.05;
-    t1.castShadow = true;
-    group.add(t1);
+    const layers: Array<[THREE.BufferGeometry, THREE.BufferGeometry, number]> = [
+      [tier1Geo, snow1Geo, 1.85],
+      [tier2Geo, snow2Geo, 3.0],
+      [tier3Geo, snow3Geo, 4.08],
+      [tier4Geo, snow4Geo, 5.05],
+    ];
+    for (const [leafGeo, capGeo, ty] of layers) {
+      const cone = new THREE.Mesh(leafGeo, leafMat);
+      cone.position.y = ty;
+      group.add(cone);
 
-    const t2 = new THREE.Mesh(tier2Geo, leafMat);
-    t2.position.y = 3.55;
-    t2.castShadow = true;
-    group.add(t2);
+      const cap = new THREE.Mesh(capGeo, snowMat);
+      cap.position.y = ty + 0.34;
+      group.add(cap);
+    }
 
-    const t3 = new THREE.Mesh(tier3Geo, leafMat);
-    t3.position.y = 4.9;
-    t3.castShadow = true;
-    group.add(t3);
-
-    const snowCap = new THREE.Mesh(snowCapGeo, snowMat);
-    snowCap.position.y = 5.45;
-    group.add(snowCap);
-
-    // Golden topper star on every special tree
     const star = new THREE.Mesh(starGeo, starMat);
-    star.position.y = 6.08;
+    star.position.y = 5.95;
     star.rotation.y = variant * 0.4;
     group.add(star);
 
-    // Sparkling ornament baubles spiraled around tiers
     for (let i = 0; i < 10; i += 1) {
       const hRatio = i / 10;
-      const y = 1.45 + hRatio * 3.7;
-      const r = 1.82 * (1 - hRatio * 0.65);
+      const y = 1.4 + hRatio * 3.75;
+      const r = 1.75 * (1 - hRatio * 0.68);
       const ang = variant * 1.1 + i * 1.55;
       const orb = new THREE.Mesh(orbGeo, orbMats[(i + variant) % orbMats.length]);
       orb.position.set(Math.cos(ang) * r, y, Math.sin(ang) * r);
@@ -1426,4 +1726,200 @@ export function createSpecialChristmasTreeFactory(): (scale?: number, variant?: 
     group.scale.setScalar(scale);
     return group;
   };
+}
+
+/**
+ * Generates a realistic sculpted powdery snowdrift terrain texture with subtle cool twilight shading.
+ */
+export function createSnowTerrainTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = '#edf3fb';
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Soft snowdrift dunes & icy valley shading
+  for (let i = 0; i < 48; i += 1) {
+    const gx = ((i * 97) % 512);
+    const gy = ((i * 151) % 512);
+    const rad = 55 + (i % 5) * 28;
+    const grad = ctx.createRadialGradient(gx, gy, 4, gx, gy, rad);
+    grad.addColorStop(0, i % 2 === 0 ? 'rgba(255,255,255,0.65)' : 'rgba(186,208,236,0.34)');
+    grad.addColorStop(1, 'rgba(237,243,251,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(gx, gy, rad, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Crisp sparkling snow crystals
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  for (let i = 0; i < 320; i += 1) {
+    ctx.fillRect((i * 73) % 512, (i * 139) % 512, 2, 2);
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(16, 12);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Generates a realistic winter cobblestone street texture dusted with snow along the shoulders.
+ */
+export function createCobblestoneRoadTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Staggered rounded flagstones / cobbles
+  for (let row = 0; row < 16; row += 1) {
+    const ry = row * 32;
+    const offset = row % 2 === 0 ? 0 : 22;
+    for (let col = -1; col < 12; col += 1) {
+      const rx = col * 44 + offset;
+      const shade = 115 + ((row * 19 + col * 31) % 38);
+      ctx.fillStyle = `rgb(${shade}, ${shade + 8}, ${shade + 18})`;
+      ctx.beginPath();
+      ctx.roundRect(rx + 2, ry + 2, 39, 27, 8);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillRect(rx + 6, ry + 5, 22, 3);
+    }
+  }
+
+  // Frosted snow dusting along top & bottom edges of road
+  const topSnow = ctx.createLinearGradient(0, 0, 0, 86);
+  topSnow.addColorStop(0, 'rgba(238,244,251,0.92)');
+  topSnow.addColorStop(1, 'rgba(238,244,251,0)');
+  ctx.fillStyle = topSnow;
+  ctx.fillRect(0, 0, 512, 86);
+
+  const botSnow = ctx.createLinearGradient(0, 426, 0, 512);
+  botSnow.addColorStop(0, 'rgba(238,244,251,0)');
+  botSnow.addColorStop(1, 'rgba(238,244,251,0.92)');
+  ctx.fillStyle = botSnow;
+  ctx.fillRect(0, 426, 512, 86);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.repeat.set(22, 1);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Builds the 3D animated Santa Sleigh + 3 Reindeers flying across the twilight sky overhead.
+ */
+export function buildFlyingSantaSleigh(): THREE.Group {
+  const sleighRoot = new THREE.Group();
+
+  const redMat = new THREE.MeshStandardMaterial({ color: '#c81e1e', roughness: 0.4, metalness: 0.15 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: '#fbbf24', roughness: 0.35, metalness: 0.55 });
+  const brownMat = new THREE.MeshStandardMaterial({ color: '#78350f', roughness: 0.8 });
+  const antlerMat = new THREE.MeshStandardMaterial({ color: '#d6bfa3', roughness: 0.7 });
+
+  // Glossy crimson sleigh cabin & curled golden runners
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.3, 2.0), redMat);
+  cabin.position.y = 1.05;
+  sleighRoot.add(cabin);
+
+  const backRest = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.5, 2.0), redMat);
+  backRest.position.set(-1.6, 1.65, 0);
+  sleighRoot.add(backRest);
+
+  for (const rz of [-0.9, 0.9]) {
+    const runner = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.16, 0.18), goldMat);
+    runner.position.set(0.1, 0.25, rz);
+    sleighRoot.add(runner);
+
+    const curl = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.08, 6, 12, Math.PI), goldMat);
+    curl.position.set(2.3, 0.65, rz);
+    curl.rotation.z = -Math.PI * 0.4;
+    sleighRoot.add(curl);
+  }
+
+  // Santa waving + overflowing colorful gift sack
+  const santaTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.54, 1.05, 10), redMat);
+  santaTorso.position.set(0.4, 1.95, 0);
+  sleighRoot.add(santaTorso);
+
+  const santaHead = new THREE.Mesh(
+    new THREE.SphereGeometry(0.32, 10, 8),
+    new THREE.MeshStandardMaterial({ color: '#fed7aa' })
+  );
+  santaHead.position.set(0.4, 2.68, 0);
+  sleighRoot.add(santaHead);
+
+  const santaHat = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.55, 10), redMat);
+  santaHat.position.set(0.35, 3.05, 0);
+  santaHat.rotation.z = 0.22;
+  sleighRoot.add(santaHat);
+
+  for (const [px, py, pz, pc] of [
+    [-0.75, 1.85, -0.45, '#38bdf8'],
+    [-0.85, 1.95, 0.42, '#fbbf24'],
+    [-0.55, 2.15, 0.05, '#22c55e'],
+  ] as const) {
+    const box = new THREE.Mesh(
+      new THREE.BoxGeometry(0.75, 0.65, 0.75),
+      new THREE.MeshStandardMaterial({ color: pc, roughness: 0.6 })
+    );
+    box.position.set(px, py, pz);
+    sleighRoot.add(box);
+  }
+
+  // 3 Reindeers leading the sleigh with glowing Rudolph nose
+  for (let i = 0; i < 3; i += 1) {
+    const rx = 4.4 + i * 2.55;
+    const deer = new THREE.Group();
+    const dBody = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.72, 0.64), brownMat);
+    dBody.position.y = 1.05;
+    deer.add(dBody);
+
+    const dHead = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.48, 0.44), brownMat);
+    dHead.position.set(0.75, 1.55, 0);
+    deer.add(dHead);
+
+    for (const az of [-0.16, 0.16]) {
+      const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 0.55, 5), antlerMat);
+      ant.position.set(0.68, 2.0, az);
+      ant.rotation.z = -0.3;
+      deer.add(ant);
+    }
+
+    if (i === 2) {
+      const rudolphNose = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 8, 8),
+        new THREE.MeshBasicMaterial({ color: '#ff2a2a' })
+      );
+      rudolphNose.position.set(1.08, 1.52, 0);
+      deer.add(rudolphNose);
+    }
+
+    deer.position.set(rx, 0, (i % 2 === 0 ? 0.48 : -0.48));
+    deer.name = `reindeer_${i}`;
+    sleighRoot.add(deer);
+  }
+
+  // Golden rein lines connecting sleigh to lead reindeer
+  const reinMat = new THREE.MeshBasicMaterial({ color: '#fde68a' });
+  for (const rz of [-0.45, 0.45]) {
+    const rein = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 9.2, 5), reinMat);
+    rein.rotation.z = Math.PI / 2;
+    rein.position.set(5.4, 1.4, rz);
+    sleighRoot.add(rein);
+  }
+
+  return sleighRoot;
 }

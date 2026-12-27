@@ -1,10 +1,29 @@
-import { useEffect, useRef, useState } from 'react';
-import { HelpCircle, Play, Volume2, VolumeX, X } from 'lucide-react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
+import {
+  HelpCircle,
+  LogIn,
+  LogOut,
+  Play,
+  Trophy,
+  UserPlus,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
 import { drawFurryGreenCreature } from '../utils/canvasArt';
 import { stealthAudio } from '../utils/stealthAudio';
+import {
+  PlayerProfile,
+  signInWithUsername,
+  signUpWithUsername,
+} from '../utils/supabaseClient';
 import { ClayDioramaScene } from './ClayDioramaScene';
+import { GuideHand } from './GuideHand';
 
 interface TitleScreenProps {
+  profile: PlayerProfile | null;
+  authLoading: boolean;
+  allowHandGuide: boolean;
   muted: boolean;
   musicEnabled: boolean;
   equippedHat: boolean;
@@ -13,12 +32,18 @@ interface TitleScreenProps {
   equippedBelt?: boolean;
   equippedAntlers?: boolean;
   equippedCloak?: boolean;
+  onAuthSuccess: (profile: PlayerProfile) => void;
+  onSignOut: () => void;
+  onOpenLeaderboard: () => void;
   onToggleMute: () => void;
   onToggleMusic: () => void;
   onPlay: () => void;
 }
 
 export function TitleScreen({
+  profile,
+  authLoading,
+  allowHandGuide,
   muted,
   musicEnabled,
   equippedHat,
@@ -27,10 +52,20 @@ export function TitleScreen({
   equippedBelt = false,
   equippedAntlers = false,
   equippedCloak = false,
+  onAuthSuccess,
+  onSignOut,
+  onOpenLeaderboard,
   onToggleMusic,
   onPlay,
 }: TitleScreenProps) {
   const [showRules, setShowRules] = useState(false);
+  const [showStarterHint, setShowStarterHint] = useState(true);
+  const [authMode, setAuthMode] = useState<'signup' | 'login'>('signup');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
   const grinchWalkRef = useRef<HTMLCanvasElement | null>(null);
   const soundOn = musicEnabled && !muted;
 
@@ -44,9 +79,8 @@ export function TitleScreen({
     let cssW = 440;
     let cssH = 82;
     const syncSize = () => {
-      const rect = canvas.getBoundingClientRect();
-      cssW = Math.max(240, rect.width || 440);
-      cssH = rect.height || 82;
+      cssW = Math.max(240, canvas.clientWidth || 440);
+      cssH = canvas.clientHeight || 82;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.round(cssW * dpr);
       canvas.height = Math.round(cssH * dpr);
@@ -123,12 +157,58 @@ export function TitleScreen({
     };
   }, [equippedHat, equippedScarf, equippedVest, equippedBelt, equippedAntlers, equippedCloak]);
 
+  const handleAuthSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    stealthAudio.playClick();
+
+    setSubmitting(true);
+    try {
+      const res =
+        authMode === 'signup'
+          ? await signUpWithUsername({ usernameSuffix: username, password })
+          : await signInWithUsername({ usernameSuffix: username, password });
+
+      if (res.error || !res.profile) {
+        setAuthError(res.error || 'Login failed. Check your username & password.');
+        return;
+      }
+      onAuthSuccess(res.profile);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="heist-title-screen clay-theme">
       {/* Crisp Studio Polymer-Clay Christmas Diorama & Rich Evergreen Background */}
       <ClayDioramaScene />
 
       <div className="title-audio-bar">
+        <button
+          type="button"
+          className="pill-toggle clay-pill leaderboard-top-pill"
+          onClick={() => {
+            stealthAudio.playClick();
+            onOpenLeaderboard();
+          }}
+        >
+          <Trophy size={16} color="#d97706" /> Leaderboard
+        </button>
+
+        {profile && (
+          <button
+            type="button"
+            className="pill-toggle clay-pill reset-pill"
+            onClick={() => {
+              stealthAudio.playClick();
+              onSignOut();
+            }}
+          >
+            <LogOut size={15} /> Sign Out
+          </button>
+        )}
+
         <button
           type="button"
           data-sound-toggle="true"
@@ -150,8 +230,8 @@ export function TitleScreen({
         </button>
       </div>
 
-      {/* Simple Classic Christmas White Rectangular Quest Widget in the Center */}
-      <main className="title-hero-card white-classic-card">
+      {/* Crisp White Classic Rectangular Login / Character Formation / Play Widget */}
+      <main className="title-hero-card white-classic-card auth-title-card">
         <canvas
           ref={grinchWalkRef}
           className="title-grinch-walker"
@@ -166,33 +246,135 @@ export function TitleScreen({
           <span>❄️</span>
         </div>
 
-        <div className="title-actions">
-          <button
-            type="button"
-            className="btn-heist-primary big classic-btn-play"
-            onClick={() => {
-              stealthAudio.playClick();
-              onPlay();
-            }}
-          >
-            <Play size={20} fill="currentColor" /> Play
-          </button>
-          <button
-            type="button"
-            className="btn-heist-secondary classic-btn-quest"
-            onClick={() => {
-              stealthAudio.playClick();
-              setShowRules(true);
-            }}
-          >
-            <HelpCircle size={19} /> About the Quest
-          </button>
-        </div>
+        {authLoading ? (
+          <p className="auth-loading-note">Checking your North Pole account...</p>
+        ) : profile ? (
+          <>
+            <div className="title-actions">
+              <div className="play-guide-anchor">
+                <button
+                  type="button"
+                  className="btn-heist-primary big classic-btn-play"
+                  onClick={() => {
+                    stealthAudio.playClick();
+                    onPlay();
+                  }}
+                >
+                  <Play size={20} fill="currentColor" /> Play
+                </button>
+                {allowHandGuide && showStarterHint && (
+                  <GuideHand mode="tap" className="title-play-hand" />
+                )}
+              </div>
+              <button
+                type="button"
+                className="btn-heist-secondary classic-btn-quest"
+                onClick={() => {
+                  stealthAudio.playClick();
+                  setShowRules(true);
+                }}
+              >
+                <HelpCircle size={19} /> About the Quest
+              </button>
+            </div>
+
+            {allowHandGuide && showStarterHint && (
+              <div className="white-guide-inline">
+                <span>
+                  👆 <strong>Beginner&apos;s Guide:</strong> Tap <strong>Play</strong> to enter Santa Claus Village!
+                </span>
+                <button
+                  type="button"
+                  className="white-guide-close"
+                  onClick={() => setShowStarterHint(false)}
+                  aria-label="Dismiss hint"
+                >
+                  OK
+                </button>
+              </div>
+            )}
+          </>
+        ) : (
+          <form className="auth-card-form" onSubmit={handleAuthSubmit}>
+            <div className="auth-mode-tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={authMode === 'signup'}
+                className={`auth-tab-btn ${authMode === 'signup' ? 'active' : ''}`}
+                onClick={() => {
+                  stealthAudio.playClick();
+                  setAuthMode('signup');
+                  setAuthError(null);
+                }}
+              >
+                <UserPlus size={15} /> Create Account
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={authMode === 'login'}
+                className={`auth-tab-btn ${authMode === 'login' ? 'active' : ''}`}
+                onClick={() => {
+                  stealthAudio.playClick();
+                  setAuthMode('login');
+                  setAuthError(null);
+                }}
+              >
+                <LogIn size={15} /> Sign In
+              </button>
+            </div>
+
+            <div className="auth-fields-stack">
+              <div className="grinch-username-group">
+                <span className="grinch-username-prefix">Grinch</span>
+                <input
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Username"
+                  autoComplete="username"
+                  className="auth-input-bare"
+                  aria-label="Username after Grinch"
+                  required
+                />
+              </div>
+
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
+                className="auth-input"
+                aria-label="Password"
+                required
+              />
+            </div>
+
+            {authError && <div className="auth-error-msg">⚠️ {authError}</div>}
+
+            <div className="title-actions">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="btn-heist-primary big classic-btn-play"
+              >
+                {authMode === 'signup' ? <UserPlus size={19} /> : <LogIn size={19} />}
+                {submitting
+                  ? 'Entering...'
+                  : authMode === 'signup'
+                  ? 'Create Account'
+                  : 'Log In'}
+              </button>
+            </div>
+          </form>
+        )}
       </main>
 
       {showRules && (
         <div className="stealth-overlay" role="dialog" aria-modal="true">
-          <div className="stealth-modal shop-modal xmas-tapestry-modal">
+          <div className="stealth-modal shop-modal white-guide-modal">
             <div className="modal-top-row widget-header-pill">
               <h2>🕵️ About the Quest</h2>
               <button
@@ -230,11 +412,11 @@ export function TitleScreen({
                 </p>
               </div>
               <div className="quest-mini-card">
-                <div className="quest-mini-badge">⭐ Step 4 • Rewards</div>
-                <h3>Bag All 3 Heist Stars</h3>
+                <div className="quest-mini-badge">🏆 Step 4 • Leaderboard</div>
+                <h3>Climb the Net Worth Ranks</h3>
                 <p>
-                  Escape with required gifts (⭐), swipe 100% of holiday loot (⭐⭐), and beat Par
-                  Time undetected (⭐⭐⭐)!
+                  Every coin you earn or win builds your Grinch Net Worth in the shared cloud
+                  leaderboard!
                 </p>
               </div>
             </div>

@@ -3,10 +3,13 @@ import * as THREE from 'three';
 import {
   ArrowLeft,
   DoorOpen,
+  HelpCircle,
   Lock,
+  LogOut,
   ShoppingBag,
   Sparkles,
   Star,
+  Trophy,
   Volume2,
   VolumeX,
   X,
@@ -16,10 +19,12 @@ import { STEALTH_LEVELS } from '../data/levels';
 import { StealthSaveData, UpgradeLevels } from '../types/stealth';
 import { UPGRADE_DEFS } from '../utils/stealthStorage';
 import { stealthAudio } from '../utils/stealthAudio';
+import { mapScreenDelta } from '../utils/orientation';
 import {
   build3DGoblin,
   buildDedicatedShop,
   buildDizzyStarsRing,
+  buildFlyingSantaSleigh,
   buildGiantChristmasTree,
   buildOrnateTownhouse,
   buildScenicShop,
@@ -28,6 +33,8 @@ import {
   buildTownsperson,
   buildVillageEntryArch,
   buildVintageHolidayCar,
+  createCobblestoneRoadTexture,
+  createSnowTerrainTexture,
   createSpecialChristmasTreeFactory,
   createStarSpriteTexture,
   DedicatedStoreKind,
@@ -35,6 +42,7 @@ import {
   TownhouseBuildOptions,
 } from '../utils/cityStreetArt';
 import { PlayArcadeModal } from './PlayArcadeModal';
+import { GuideHand, WhiteGuideWidget } from './GuideHand';
 
 export type VendingGearKey =
   | 'extraPotion'
@@ -48,9 +56,13 @@ export type CosmeticKey = 'hat' | 'scarf' | 'vest' | 'belt' | 'antlers' | 'cloak
 
 interface CityStreetHubProps {
   saveData: StealthSaveData;
+  playerName?: string;
+  allowHandGuide?: boolean;
   justUnlockedLevel?: number | null;
   onDismissUnlocked?: () => void;
   onBackTitle: () => void;
+  onOpenLeaderboard?: () => void;
+  onSignOut?: () => void;
   onStartLevel: (levelId: number) => void;
   onBuyUpgrade: (key: keyof UpgradeLevels, cost: number) => void;
   onBuyCosmetic: (item: CosmeticKey, cost: number) => void;
@@ -75,7 +87,7 @@ interface BuildingSpot {
   stars: number;
 }
 
-// Vibrant Nordic Crimson & Slate-Blue palette matching Image 1!
+// Warm Alpine Chalet Timber & Slate palette matching realistic snow-blanketed winter cottages
 const HOUSE_PALETTES: Array<{
   facadeColor: string;
   trimColor: string;
@@ -83,19 +95,23 @@ const HOUSE_PALETTES: Array<{
   gableStyle: TownhouseBuildOptions['gableStyle'];
   floors: number;
 }> = [
-  { facadeColor: '#b91c1c', trimColor: '#f8fafc', roofColor: '#334155', gableStyle: 'pointed', floors: 4 },
-  { facadeColor: '#3b5263', trimColor: '#f1f5f9', roofColor: '#1e293b', gableStyle: 'stepped', floors: 4 },
-  { facadeColor: '#9b2226', trimColor: '#f3e7cf', roofColor: '#2b4c59', gableStyle: 'bell', floors: 4 },
-  { facadeColor: '#283d4f', trimColor: '#e2e8f0', roofColor: '#0f172a', gableStyle: 'stepped', floors: 3 },
-  { facadeColor: '#c1121f', trimColor: '#f8fafc', roofColor: '#1e293b', gableStyle: 'pointed', floors: 4 },
-  { facadeColor: '#354f52', trimColor: '#f5ebd1', roofColor: '#1b263b', gableStyle: 'bell', floors: 4 },
+  { facadeColor: '#4a2818', trimColor: '#f8fafc', roofColor: '#262f3b', gableStyle: 'pointed', floors: 3 },
+  { facadeColor: '#2f3b4a', trimColor: '#f1f5f9', roofColor: '#1a222d', gableStyle: 'stepped', floors: 3 },
+  { facadeColor: '#5c201e', trimColor: '#f3e7cf', roofColor: '#273540', gableStyle: 'bell', floors: 3 },
+  { facadeColor: '#3e2c22', trimColor: '#e2e8f0', roofColor: '#1e293b', gableStyle: 'stepped', floors: 3 },
+  { facadeColor: '#2a3f36', trimColor: '#f8fafc', roofColor: '#1c2530', gableStyle: 'pointed', floors: 3 },
+  { facadeColor: '#462620', trimColor: '#f5ebd1', roofColor: '#24303c', gableStyle: 'bell', floors: 3 },
 ];
 
 export function CityStreetHub({
   saveData,
+  playerName,
+  allowHandGuide = false,
   justUnlockedLevel = null,
   onDismissUnlocked,
   onBackTitle,
+  onOpenLeaderboard,
+  onSignOut,
   onStartLevel,
   onBuyUpgrade,
   onBuyCosmetic,
@@ -112,6 +128,13 @@ export function CityStreetHub({
   const [joyKnob, setJoyKnob] = useState({ x: 0, y: 0 });
   const [isSprintingUI, setIsSprintingUI] = useState(false);
   const [nearbySpot, setNearbySpot] = useState<BuildingSpot | null>(null);
+  const [streetGuideStep, setStreetGuideStep] = useState<'walk' | 'shops' | 'enter' | null>(() =>
+    allowHandGuide && saveData.unlockedLevel === 1 && Object.keys(saveData.records).length === 0
+      ? 'walk'
+      : null
+  );
+  const streetGuideStepRef = useRef(streetGuideStep);
+  streetGuideStepRef.current = streetGuideStep;
 
   const joyActiveId = useRef<number | null>(null);
   const activeStoreRef = useRef(activeStore);
@@ -266,15 +289,15 @@ export function CityStreetHub({
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#0a1b2e');
-    scene.fog = new THREE.FogExp2('#0b1d32', 0.0052);
+    scene.background = new THREE.Color('#154275');
+    scene.fog = new THREE.FogExp2('#143b69', 0.0046);
 
     // Expanded wider FOV camera view!
     const camera = new THREE.PerspectiveCamera(
@@ -284,7 +307,7 @@ export function CityStreetHub({
       280
     );
 
-    const hemi = new THREE.HemisphereLight('#d6e6ff', '#3a2c1c', 0.92);
+    const hemi = new THREE.HemisphereLight('#dbeafe', '#64748b', 1.05);
     scene.add(hemi);
 
     const moonLight = new THREE.DirectionalLight('#fff2cc', 0.95);
@@ -339,32 +362,86 @@ export function CityStreetHub({
       )
     );
 
-    // Expansive snowy ground covering all 15 houses + opposite shop row + tree forest
+    // Sculpted rolling undulating winter snowfield (walkable avenue stays smooth at y = 0; hills rise outside!)
+    const snowTex = createSnowTerrainTexture();
+    const groundGeo = new THREE.PlaneGeometry(310, 210, 96, 48);
+    const gPos = groundGeo.getAttribute('position') as THREE.BufferAttribute;
+    for (let i = 0; i < gPos.count; i += 1) {
+      const lx = gPos.getX(i);
+      const ly = gPos.getY(i);
+      const wx = lx + 34;
+      const wz = -ly;
+      const edgeDistZ = Math.max(0, Math.abs(wz) - 20);
+      const edgeDistX = wx < -64 ? -64 - wx : wx > 125 ? wx - 125 : 0;
+      const hillMask = Math.min(1, Math.max(edgeDistZ / 16, edgeDistX / 20));
+      const gentleSlope = Math.sin(wx * 0.055) * Math.cos(wz * 0.075) * 2.4 + Math.cos(wx * 0.028) * 1.4;
+      const hillH = hillMask * hillMask * (3.6 + gentleSlope) - Math.pow(Math.max(0, Math.abs(wz) - 44) * 0.04, 2) * 0.5;
+      gPos.setZ(i, hillH);
+    }
+    groundGeo.computeVertexNormals();
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(310, 210),
-      new THREE.MeshStandardMaterial({ color: '#eef4fa', roughness: 0.9 })
+      groundGeo,
+      new THREE.MeshStandardMaterial({ map: snowTex, color: '#f3f8ff', roughness: 0.88 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.x = 34;
     ground.receiveShadow = true;
     scene.add(ground);
 
+    // Textured Winter Cobblestone Avenue dusted with snow shoulders
+    const roadTex = createCobblestoneRoadTexture();
     const roadMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(198, 10.6),
-      new THREE.MeshStandardMaterial({ color: '#ded6c1', roughness: 0.9 })
+      new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.85 })
     );
     roadMesh.rotation.x = -Math.PI / 2;
     roadMesh.position.set(34, 0.014, 0);
     roadMesh.receiveShadow = true;
     scene.add(roadMesh);
 
-    const curbMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.8 });
+    // Organic sculpted snowdrift mounds lining road curbs instead of hard rectangular curb blocks
+    const driftMat = new THREE.MeshStandardMaterial({ color: '#eef4fb', roughness: 0.86 });
+    const driftGeo = new THREE.SphereGeometry(0.95, 10, 7);
     for (const cz of [-5.8, 5.8]) {
-      const curb = new THREE.Mesh(new THREE.BoxGeometry(188, 0.24, 0.85), curbMat);
-      curb.position.set(34, 0.12, cz);
-      curb.receiveShadow = true;
-      scene.add(curb);
+      for (let dx = -54; dx <= 122; dx += 3.1) {
+        const mound = new THREE.Mesh(driftGeo, driftMat);
+        const jitter = ((Math.abs(dx) * 17) % 5) * 0.07;
+        mound.scale.set(2.1 + jitter, 0.24 + jitter * 0.25, 0.72 + jitter * 0.3);
+        mound.position.set(dx + (cz < 0 ? 0.4 : -0.4), 0.06, cz + Math.sin(dx * 0.35) * 0.14);
+        mound.receiveShadow = true;
+        scene.add(mound);
+      }
     }
+
+    // Golden sparkling fairy-dust trail dots along cottage & shop walkways
+    const dustCount = 220;
+    const dustPos = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i += 1) {
+      dustPos[i * 3] = -52 + (i / dustCount) * 172;
+      dustPos[i * 3 + 1] = 0.22 + ((i * 7) % 5) * 0.16;
+      dustPos[i * 3 + 2] = (i % 2 === 0 ? -7.8 : 7.8) + Math.sin(i * 1.9) * 2.1;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    scene.add(
+      new THREE.Points(
+        dustGeo,
+        new THREE.PointsMaterial({
+          map: starTex,
+          size: 0.42,
+          color: '#fde68a',
+          transparent: true,
+          opacity: 0.85,
+          depthWrite: false,
+        })
+      )
+    );
+
+    // 3D Santa Sleigh + 3 Reindeers gliding across the twilight sky overhead
+    const flyingSleigh = buildFlyingSantaSleigh();
+    flyingSleigh.position.set(14, 21.5, -24);
+    flyingSleigh.scale.setScalar(1.25);
+    scene.add(flyingSleigh);
 
     // Giant Central Christmas Tree Plaza (at x = 8, z = 0)
     const plazaIsland = new THREE.Mesh(
@@ -500,6 +577,14 @@ export function CityStreetHub({
       });
     });
 
+    // Collect animated chimney smoke plumes from all cottages and shops
+    const chimneySmokes: THREE.Group[] = [];
+    scene.traverse((obj) => {
+      if (obj.name === 'chimneySmoke' && obj instanceof THREE.Group) {
+        chimneySmokes.push(obj);
+      }
+    });
+
     // Sidewalk Streetlamps + Christmas Street Vendor Carts along full 15-house street
     for (let lx = -46; lx <= 120; lx += 16) {
       for (const lz of [-6.9, 6.9]) {
@@ -605,12 +690,11 @@ export function CityStreetHub({
     };
     const onPointerMove = (e: PointerEvent) => {
       if (dragPointerId !== e.pointerId) return;
-      const dx = e.clientX - lastDragX;
-      const dy = e.clientY - lastDragY;
+      const mapped = mapScreenDelta(e.clientX - lastDragX, e.clientY - lastDragY);
       lastDragX = e.clientX;
       lastDragY = e.clientY;
-      inputRef.current.camYaw -= dx * 0.0065;
-      inputRef.current.camPitch = Math.max(0.14, Math.min(0.95, inputRef.current.camPitch + dy * 0.0045));
+      inputRef.current.camYaw -= mapped.dx * 0.0065;
+      inputRef.current.camPitch = Math.max(0.14, Math.min(0.95, inputRef.current.camPitch + mapped.dy * 0.0045));
     };
     const onPointerUp = (e: PointerEvent) => {
       if (dragPointerId === e.pointerId) dragPointerId = null;
@@ -669,9 +753,28 @@ export function CityStreetHub({
     let lastTime = performance.now();
     let animId = 0;
     let lastNearbyId: string | null = null;
+    let lastSprintingUI = false;
+    const camDesiredPos = new THREE.Vector3();
+
+    // Snap camera immediately to Grinch's starting view & pre-compile all GPU shaders/textures BEFORE Frame 1
+    // so there is zero camera swoop or lazy shader stutter when the Grinch first starts walking!
+    {
+      const camDist = 13.8;
+      const horizDist = camDist * Math.cos(inputRef.current.camPitch);
+      const camHeight = 3.2 + camDist * Math.sin(inputRef.current.camPitch);
+      camera.position.set(
+        playerPos.x + Math.sin(inputRef.current.camYaw) * horizDist,
+        camHeight,
+        playerPos.z + Math.cos(inputRef.current.camYaw) * horizDist
+      );
+      camera.lookAt(playerPos.x, 1.8, playerPos.z);
+      renderer.compile(scene, camera);
+      renderer.render(scene, camera);
+      lastTime = performance.now();
+    }
 
     const animate = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = Math.min(0.04, (now - lastTime) / 1000);
       lastTime = now;
       const elapsed = now / 1000;
 
@@ -697,7 +800,10 @@ export function CityStreetHub({
         const mag = Math.hypot(moveRight, moveFwd);
         const isMoving = mag > 0.1;
         const isSprinting = isMoving && (inp.keys.has('shift') || inp.touchSprint);
-        setIsSprintingUI(isSprinting);
+        if (isSprinting !== lastSprintingUI) {
+          lastSprintingUI = isSprinting;
+          setIsSprintingUI(isSprinting);
+        }
 
         if (isMoving) {
           const nr = moveRight / Math.max(1, mag);
@@ -798,9 +904,12 @@ export function CityStreetHub({
       const camDist = 13.8;
       const horizDist = camDist * Math.cos(inputRef.current.camPitch);
       const camHeight = 3.2 + camDist * Math.sin(inputRef.current.camPitch);
-      const desiredCamX = playerPos.x + Math.sin(inputRef.current.camYaw) * horizDist;
-      const desiredCamZ = playerPos.z + Math.cos(inputRef.current.camYaw) * horizDist;
-      camera.position.lerp(new THREE.Vector3(desiredCamX, camHeight, desiredCamZ), Math.min(1, dt * 8));
+      camDesiredPos.set(
+        playerPos.x + Math.sin(inputRef.current.camYaw) * horizDist,
+        camHeight,
+        playerPos.z + Math.cos(inputRef.current.camYaw) * horizDist
+      );
+      camera.position.lerp(camDesiredPos, Math.min(1, dt * 8));
       camera.lookAt(playerPos.x, 1.8, playerPos.z);
 
       // Articulated 3D Humans: when Grinch meets/collapses into them, the PERSON falls down, bounces a bit,
@@ -903,6 +1012,32 @@ export function CityStreetHub({
         r.scale.set(s, s, 1);
       });
 
+      // Animate glowing colorful chimney smoke plumes rising above winter roofs
+      for (const sg of chimneySmokes) {
+        const sSeed = (sg.userData.seed as number) || 0;
+        sg.children.forEach((puff, idx) => {
+          const cycle = ((elapsed * 0.34 + idx / sg.children.length + sSeed) % 1);
+          puff.position.y = cycle * 4.4;
+          puff.position.x = Math.sin(elapsed * 1.3 + cycle * 4 + sSeed) * (0.28 + cycle * 0.45);
+          puff.position.z = Math.cos(elapsed * 1.1 + cycle * 3 + sSeed) * 0.25;
+          const baseR = (puff.userData.baseR as number) || 0.55;
+          puff.scale.setScalar(baseR * (0.72 + cycle * 1.25));
+          const mat = (puff as THREE.Mesh).material as THREE.MeshBasicMaterial;
+          mat.opacity = Math.max(0.02, (1 - cycle) * 0.46);
+        });
+      }
+
+      // Animate 3D Santa Sleigh + 3 Reindeers gliding smoothly across the twilight sky
+      const orbitAngle = elapsed * 0.11;
+      const sx = playerPos.x + Math.cos(orbitAngle) * 34;
+      const sz = -26 + Math.sin(orbitAngle) * 14;
+      const nextAngle = orbitAngle + 0.02;
+      const nx = playerPos.x + Math.cos(nextAngle) * 34;
+      const nz = -26 + Math.sin(nextAngle) * 14;
+      flyingSleigh.position.set(sx, 21.5 + Math.sin(elapsed * 1.2) * 1.3, sz);
+      flyingSleigh.rotation.y = Math.atan2(-(nz - sz), nx - sx);
+      flyingSleigh.rotation.z = Math.sin(elapsed * 1.4) * 0.06;
+
       const posAttr = snowGeo.getAttribute('position') as THREE.BufferAttribute;
       for (let i = 0; i < snowCount; i += 1) {
         let ny = posAttr.getY(i) - dt * 2.2;
@@ -923,6 +1058,12 @@ export function CityStreetHub({
       if ((found?.id ?? null) !== lastNearbyId) {
         lastNearbyId = found?.id ?? null;
         setNearbySpot(found);
+      }
+
+      if (streetGuideStepRef.current === 'walk' && playerPos.x > -50.2) {
+        setStreetGuideStep('shops');
+      } else if (streetGuideStepRef.current === 'shops' && found?.levelId === 1) {
+        setStreetGuideStep('enter');
       }
 
       if (inputRef.current.enterPressed) {
@@ -1035,9 +1176,10 @@ export function CityStreetHub({
     const rect = base.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    const maxDist = rect.width * 0.42;
-    let dx = clientX - cx;
-    let dy = clientY - cy;
+    const maxDist = (base.clientWidth || rect.width) * 0.42;
+    const mapped = mapScreenDelta(clientX - cx, clientY - cy);
+    let dx = mapped.dx;
+    let dy = mapped.dy;
     const dist = Math.hypot(dx, dy);
     if (dist > maxDist) {
       dx = (dx / dist) * maxDist;
@@ -1145,6 +1287,12 @@ export function CityStreetHub({
           >
             <ArrowLeft size={16} /> Title
           </button>
+          {playerName && (
+            <div className="ls-pill player-name-pill">
+              <span>😈</span>
+              <strong>{playerName}</strong>
+            </div>
+          )}
           <div className="ls-pill">
             <Star size={15} fill="#FFD166" color="#FFD166" />
             <strong>{totalStars}/45</strong>
@@ -1170,6 +1318,46 @@ export function CityStreetHub({
           >
             🎯 Play &amp; Win
           </button>
+          {onOpenLeaderboard && (
+            <button
+              type="button"
+              className="hud-btn white-pill-btn"
+              onClick={() => {
+                stealthAudio.playClick();
+                onOpenLeaderboard();
+              }}
+              aria-label="Open Leaderboard"
+            >
+              <Trophy size={16} color="#d97706" />
+              <span>Leaderboard</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="hud-btn white-pill-btn"
+            onClick={() => {
+              stealthAudio.playClick();
+              setStreetGuideStep((prev) => (prev ? null : 'walk'));
+            }}
+            aria-label="Beginner Guide"
+          >
+            <HelpCircle size={16} />
+            <span>Guide</span>
+          </button>
+          {onSignOut && (
+            <button
+              type="button"
+              className="hud-btn white-pill-btn reset-pill"
+              onClick={() => {
+                stealthAudio.playClick();
+                onSignOut();
+              }}
+              aria-label="Sign Out"
+            >
+              <LogOut size={15} />
+              <span>Sign Out</span>
+            </button>
+          )}
           <button
             type="button"
             data-sound-toggle="true"
@@ -1194,33 +1382,9 @@ export function CityStreetHub({
         </div>
       </header>
 
-      {/* Newly Unlocked Next-House Celebration Banner on Street Return */}
-      {justUnlockedLevel && (
-        <div className="unlock-street-toast" role="status">
-          <span>
-            🔓 <strong>House #{justUnlockedLevel}</strong> ({STEALTH_LEVELS[justUnlockedLevel - 1]?.name}) Automatically Unlocked!
-          </span>
-          <button
-            type="button"
-            className="btn-toast-jump"
-            onClick={() => {
-              const spot = spots.find((s) => s.levelId === justUnlockedLevel);
-              if (spot) {
-                teleportTargetRef.current = {
-                  x: spot.doorX,
-                  z: spot.doorZ > 0 ? 8.2 : -8.2,
-                };
-              }
-              onDismissUnlocked?.();
-            }}
-          >
-            Go to House #{justUnlockedLevel} →
-          </button>
-        </div>
-      )}
-
       {/* GTA-Style Corner Minimap & Quick Navigation */}
       <div className="city-minimap-box">
+        {(void justUnlockedLevel, void onDismissUnlocked, null)}
         <canvas ref={minimapRef} width={182} height={88} className="city-minimap-canvas" />
         <button
           type="button"
@@ -1249,9 +1413,14 @@ export function CityStreetHub({
           ) : nearbySpot.scenicKind ? (
             <div className="locked-door-banner scenic">{nearbySpot.scenicNote}</div>
           ) : nearbySpot.unlocked ? (
-            <button type="button" className="btn-enter-house" onClick={handleEnterNearby}>
-              <DoorOpen size={19} /> Enter House #{nearbySpot.levelId}: {nearbySpot.title} (E)
-            </button>
+            <div className="enter-btn-guide-wrap">
+              <button type="button" className="btn-enter-house" onClick={handleEnterNearby}>
+                <DoorOpen size={19} /> Enter House #{nearbySpot.levelId}: {nearbySpot.title} (E)
+              </button>
+              {allowHandGuide && streetGuideStep === 'enter' && (
+                <GuideHand mode="tap" className="street-enter-hand" />
+              )}
+            </div>
           ) : (
             <div className="locked-door-banner">
               <Lock size={17} /> House #{nearbySpot.levelId} Locked — Complete House #
@@ -1259,6 +1428,44 @@ export function CityStreetHub({
             </div>
           )}
         </div>
+      )}
+
+      {/* White Background Street Beginner Guide */}
+      {streetGuideStep && !activeStore && (
+        <WhiteGuideWidget
+          className="street-guide-dock"
+          stepText={
+            streetGuideStep === 'walk'
+              ? 'Village Guide 1/3'
+              : streetGuideStep === 'shops'
+              ? 'Village Guide 2/3'
+              : 'Village Guide 3/3'
+          }
+          title={
+            streetGuideStep === 'walk'
+              ? 'Walk Down Snow Street!'
+              : streetGuideStep === 'shops'
+              ? 'Shops, Cars & Arcade!'
+              : 'Enter House #1 to Start!'
+          }
+          body={
+            streetGuideStep === 'walk' ? (
+              <>Slide the bottom-left <strong>Joystick</strong> (or use <strong>WASD / Arrows</strong>) to walk right beneath the Christmas Arch toward House #1.</>
+            ) : streetGuideStep === 'shops' ? (
+              <>Across the cobblestones sit 5 shops (<strong>Potions, Dresses, Gear, Snacks, Play &amp; Win</strong>). Watch for honking cars &amp; citizens, and walk to <strong>House #1</strong> on the left sidewalk!</>
+            ) : (
+              <>Stand on the glowing ring outside <strong>House #1</strong> and tap <strong>Enter House #1</strong> (or press <strong>E / Enter</strong>) to begin Round 1!</>
+            )
+          }
+          nextLabel={streetGuideStep === 'enter' ? 'Got It! ✓' : 'Next →'}
+          onNext={() => {
+            stealthAudio.playClick();
+            if (streetGuideStep === 'walk') setStreetGuideStep('shops');
+            else if (streetGuideStep === 'shops') setStreetGuideStep('enter');
+            else setStreetGuideStep(null);
+          }}
+          onDismiss={() => setStreetGuideStep(null)}
+        />
       )}
 
       {/* GTA Mobile & Desktop Controls */}
@@ -1288,6 +1495,9 @@ export function CityStreetHub({
               className="virtual-joystick-knob rb-knob"
               style={{ transform: `translate(${joyKnob.x}px, ${joyKnob.y}px)` }}
             />
+            {allowHandGuide && streetGuideStep === 'walk' && (
+              <GuideHand mode="glide" className="joy-guide-hand" />
+            )}
           </div>
 
           <button
@@ -1369,14 +1579,14 @@ export function CityStreetHub({
                 </div>
                 <button
                   type="button"
-                  disabled={saveData.vendingItems.extraPotions >= 2 || saveData.coins < 140}
+                  disabled={saveData.vendingItems.extraPotions >= 2 || saveData.coins < 180}
                   className="btn-buy"
                   onClick={() => {
                     stealthAudio.playPotion();
-                    onBuyVendingGear('extraPotion', 140);
+                    onBuyVendingGear('extraPotion', 180);
                   }}
                 >
-                  {saveData.vendingItems.extraPotions >= 2 ? 'MAX (2)' : '🪙 140'}
+                  {saveData.vendingItems.extraPotions >= 2 ? 'MAX (2)' : '🪙 180'}
                 </button>
               </div>
               {renderUpgradeRow(speedUpgrade)}
@@ -1416,14 +1626,14 @@ export function CityStreetHub({
                 </div>
                 <button
                   type="button"
-                  disabled={saveData.equippedHat || saveData.coins < 250}
+                  disabled={saveData.equippedHat || saveData.coins < 280}
                   className="btn-buy"
                   onClick={() => {
                     stealthAudio.playKey();
-                    onBuyCosmetic('hat', 250);
+                    onBuyCosmetic('hat', 280);
                   }}
                 >
-                  {saveData.equippedHat ? 'EQUIPPED' : '🪙 250'}
+                  {saveData.equippedHat ? 'EQUIPPED' : '🪙 280'}
                 </button>
               </div>
               <div className="shop-item">
@@ -1440,14 +1650,14 @@ export function CityStreetHub({
                 </div>
                 <button
                   type="button"
-                  disabled={saveData.equippedScarf || saveData.coins < 300}
+                  disabled={saveData.equippedScarf || saveData.coins < 340}
                   className="btn-buy"
                   onClick={() => {
                     stealthAudio.playKey();
-                    onBuyCosmetic('scarf', 300);
+                    onBuyCosmetic('scarf', 340);
                   }}
                 >
-                  {saveData.equippedScarf ? 'EQUIPPED' : '🪙 300'}
+                  {saveData.equippedScarf ? 'EQUIPPED' : '🪙 340'}
                 </button>
               </div>
               <div className="shop-item">
@@ -1464,14 +1674,14 @@ export function CityStreetHub({
                 </div>
                 <button
                   type="button"
-                  disabled={saveData.equippedVest || saveData.coins < 350}
+                  disabled={saveData.equippedVest || saveData.coins < 480}
                   className="btn-buy"
                   onClick={() => {
                     stealthAudio.playKey();
-                    onBuyCosmetic('vest', 350);
+                    onBuyCosmetic('vest', 480);
                   }}
                 >
-                  {saveData.equippedVest ? 'EQUIPPED' : '🪙 350'}
+                  {saveData.equippedVest ? 'EQUIPPED' : '🪙 480'}
                 </button>
               </div>
               <div className="shop-item">
@@ -1488,14 +1698,14 @@ export function CityStreetHub({
                 </div>
                 <button
                   type="button"
-                  disabled={saveData.equippedBelt || saveData.coins < 280}
+                  disabled={saveData.equippedBelt || saveData.coins < 360}
                   className="btn-buy"
                   onClick={() => {
                     stealthAudio.playKey();
-                    onBuyCosmetic('belt', 280);
+                    onBuyCosmetic('belt', 360);
                   }}
                 >
-                  {saveData.equippedBelt ? 'EQUIPPED' : '🪙 280'}
+                  {saveData.equippedBelt ? 'EQUIPPED' : '🪙 360'}
                 </button>
               </div>
               <div className="shop-item">
@@ -1512,14 +1722,14 @@ export function CityStreetHub({
                 </div>
                 <button
                   type="button"
-                  disabled={saveData.equippedAntlers || saveData.coins < 320}
+                  disabled={saveData.equippedAntlers || saveData.coins < 420}
                   className="btn-buy"
                   onClick={() => {
                     stealthAudio.playKey();
-                    onBuyCosmetic('antlers', 320);
+                    onBuyCosmetic('antlers', 420);
                   }}
                 >
-                  {saveData.equippedAntlers ? 'EQUIPPED' : '🪙 320'}
+                  {saveData.equippedAntlers ? 'EQUIPPED' : '🪙 420'}
                 </button>
               </div>
               <div className="shop-item">
@@ -1536,14 +1746,14 @@ export function CityStreetHub({
                 </div>
                 <button
                   type="button"
-                  disabled={saveData.equippedCloak || saveData.coins < 420}
+                  disabled={saveData.equippedCloak || saveData.coins < 580}
                   className="btn-buy"
                   onClick={() => {
                     stealthAudio.playKey();
-                    onBuyCosmetic('cloak', 420);
+                    onBuyCosmetic('cloak', 580);
                   }}
                 >
-                  {saveData.equippedCloak ? 'EQUIPPED' : '🪙 420'}
+                  {saveData.equippedCloak ? 'EQUIPPED' : '🪙 580'}
                 </button>
               </div>
             </div>
@@ -1582,14 +1792,14 @@ export function CityStreetHub({
                 </div>
                 <button
                   type="button"
-                  disabled={saveData.vendingItems.startKeys >= 2 || saveData.coins < 110}
+                  disabled={saveData.vendingItems.startKeys >= 2 || saveData.coins < 140}
                   className="btn-buy"
                   onClick={() => {
                     stealthAudio.playKey();
-                    onBuyVendingGear('startKey', 110);
+                    onBuyVendingGear('startKey', 140);
                   }}
                 >
-                  {saveData.vendingItems.startKeys >= 2 ? 'MAX (2)' : '🪙 110'}
+                  {saveData.vendingItems.startKeys >= 2 ? 'MAX (2)' : '🪙 140'}
                 </button>
               </div>
               <div className="shop-item">
@@ -1606,14 +1816,14 @@ export function CityStreetHub({
                 </div>
                 <button
                   type="button"
-                  disabled={saveData.vendingItems.silentBoots || saveData.coins < 260}
+                  disabled={saveData.vendingItems.silentBoots || saveData.coins < 320}
                   className="btn-buy"
                   onClick={() => {
                     stealthAudio.playKey();
-                    onBuyVendingGear('silentBoots', 260);
+                    onBuyVendingGear('silentBoots', 320);
                   }}
                 >
-                  {saveData.vendingItems.silentBoots ? 'EQUIPPED' : '🪙 260'}
+                  {saveData.vendingItems.silentBoots ? 'EQUIPPED' : '🪙 320'}
                 </button>
               </div>
               {renderUpgradeRow(stealthUpgrade)}
@@ -1632,14 +1842,14 @@ export function CityStreetHub({
                 </div>
                 <button
                   type="button"
-                  disabled={saveData.vendingItems.magnetGlove || saveData.coins < 290}
+                  disabled={saveData.vendingItems.magnetGlove || saveData.coins < 360}
                   className="btn-buy"
                   onClick={() => {
                     stealthAudio.playKey();
-                    onBuyVendingGear('magnetGlove', 290);
+                    onBuyVendingGear('magnetGlove', 360);
                   }}
                 >
-                  {saveData.vendingItems.magnetGlove ? 'EQUIPPED' : '🪙 290'}
+                  {saveData.vendingItems.magnetGlove ? 'EQUIPPED' : '🪙 360'}
                 </button>
               </div>
               <div className="shop-item">
@@ -1656,14 +1866,14 @@ export function CityStreetHub({
                 </div>
                 <button
                   type="button"
-                  disabled={saveData.vendingItems.nightGoggles || saveData.coins < 320}
+                  disabled={saveData.vendingItems.nightGoggles || saveData.coins < 420}
                   className="btn-buy"
                   onClick={() => {
                     stealthAudio.playKey();
-                    onBuyVendingGear('nightGoggles', 320);
+                    onBuyVendingGear('nightGoggles', 420);
                   }}
                 >
-                  {saveData.vendingItems.nightGoggles ? 'EQUIPPED' : '🪙 320'}
+                  {saveData.vendingItems.nightGoggles ? 'EQUIPPED' : '🪙 420'}
                 </button>
               </div>
               <div className="shop-item">
@@ -1680,14 +1890,14 @@ export function CityStreetHub({
                 </div>
                 <button
                   type="button"
-                  disabled={saveData.vendingItems.frostLockpick || saveData.coins < 380}
+                  disabled={saveData.vendingItems.frostLockpick || saveData.coins < 480}
                   className="btn-buy"
                   onClick={() => {
                     stealthAudio.playKey();
-                    onBuyVendingGear('frostLockpick', 380);
+                    onBuyVendingGear('frostLockpick', 480);
                   }}
                 >
-                  {saveData.vendingItems.frostLockpick ? 'EQUIPPED' : '🪙 380'}
+                  {saveData.vendingItems.frostLockpick ? 'EQUIPPED' : '🪙 480'}
                 </button>
               </div>
             </div>
@@ -1727,14 +1937,14 @@ export function CityStreetHub({
                 </div>
                 <button
                   type="button"
-                  disabled={saveData.vendingItems.cocoaSnack || saveData.coins < 190}
+                  disabled={saveData.vendingItems.cocoaSnack || saveData.coins < 240}
                   className="btn-buy"
                   onClick={() => {
                     stealthAudio.playLoot();
-                    onBuyVendingGear('cocoaSnack', 190);
+                    onBuyVendingGear('cocoaSnack', 240);
                   }}
                 >
-                  {saveData.vendingItems.cocoaSnack ? 'OWNED' : '🪙 190'}
+                  {saveData.vendingItems.cocoaSnack ? 'OWNED' : '🪙 240'}
                 </button>
               </div>
             </div>

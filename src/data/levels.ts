@@ -617,7 +617,7 @@ const BLUEPRINTS: RawLevelBlueprint[] = [
     id: 1,
     chapter: 1,
     name: 'Gingerbread Cottage',
-    subtitle: 'Entry parlor, crimson dining room with Grandma, snowy kitchen, bath & golden vault!',
+    subtitle: 'Entry parlor, crimson dining room with patrolling Santa, snowy kitchen, bath & golden vault!',
     parTimeSec: 95,
     requiredLootCount: 7,
     ascii: [

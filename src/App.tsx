@@ -1,13 +1,27 @@
 import { Component, ErrorInfo, ReactNode, useEffect, useState } from 'react';
 import { STEALTH_LEVELS } from './data/levels';
 import { StealthSaveData, UpgradeLevels } from './types/stealth';
-import { loadStealthSave, saveStealthData } from './utils/stealthStorage';
+import {
+  applyFreshStartResetOnce,
+  createDefaultStealthSave,
+  loadStealthSave,
+  saveStealthData,
+} from './utils/stealthStorage';
 import { stealthAudio } from './utils/stealthAudio';
+import { tryLockLandscape } from './utils/orientation';
+import {
+  fetchActiveSessionProfile,
+  mergeSaveWithDefaults,
+  PlayerProfile,
+  pushPlayerProgressToDb,
+  signOutPlayer,
+} from './utils/supabaseClient';
 import { TitleScreen } from './components/TitleScreen';
 import { LoadingScreen } from './components/LoadingScreen';
 import { IntroStoryScreen } from './components/IntroStoryScreen';
 import { CityStreetHub, CosmeticKey, VendingGearKey } from './components/CityStreetHub';
 import { StealthGameCanvas } from './components/StealthGameCanvas';
+import { LeaderboardModal } from './components/LeaderboardModal';
 
 class ErrorBoundary extends Component<
   { children: ReactNode },
@@ -46,21 +60,62 @@ class ErrorBoundary extends Component<
 }
 
 function GrinchyBobApp() {
-  const [{ save: initialSave, wasCorrupted }] = useState(() => loadStealthSave());
+  const [{ save: initialSave, wasCorrupted }] = useState(() => {
+    applyFreshStartResetOnce();
+    return loadStealthSave();
+  });
   const [saveData, setSaveData] = useState<StealthSaveData>(initialSave);
   const [screen, setScreen] = useState<'loading' | 'title' | 'story' | 'levels' | 'play'>('loading');
   const [activeLevelId, setActiveLevelId] = useState<number>(1);
   const [justUnlockedLevel, setJustUnlockedLevel] = useState<number | null>(null);
   const [corruptNotice, setCorruptNotice] = useState(wasCorrupted);
 
+  const [profile, setProfile] = useState<PlayerProfile | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [handGuideSeen, setHandGuideSeen] = useState(false);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [leaderboardRefreshKey, setLeaderboardRefreshKey] = useState(0);
+
+  // Restore any existing logged-in Supabase session on initial page open (no backstory replay if already logged in!)
+  useEffect(() => {
+    let active = true;
+    fetchActiveSessionProfile()
+      .then((found) => {
+        if (!active) return;
+        if (found) {
+          const merged = mergeSaveWithDefaults({
+            ...(found.save_data || {}),
+            coins: found.coins,
+            unlockedLevel: found.unlocked_level,
+            introSeen: true,
+          });
+          setProfile(found);
+          setHandGuideSeen(Boolean(found.hand_guide_seen));
+          setSaveData(merged);
+          saveStealthData(merged);
+        }
+      })
+      .finally(() => {
+        if (active) setAuthLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   useEffect(() => {
     stealthAudio.sync(saveData.muted, saveData.musicEnabled);
   }, [saveData.muted, saveData.musicEnabled]);
+
+  useEffect(() => {
+    tryLockLandscape();
+  }, []);
 
   // Unlock Web Audio & fire woodblock tick + haptics ONLY while sound is enabled
   useEffect(() => {
     const soundActive = saveData.musicEnabled && !saveData.muted;
     const onPointerDown = (e: PointerEvent) => {
+      tryLockLandscape();
       if (!soundActive) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest('[data-sound-toggle="true"]')) return;
@@ -98,10 +153,18 @@ function GrinchyBobApp() {
     setScreen(next);
   };
 
+  const syncToRemote = (nextSave: StealthSaveData, nextHandSeen = handGuideSeen) => {
+    if (!profile?.user_id) return;
+    void pushPlayerProgressToDb(profile.user_id, nextSave, nextHandSeen).then(() => {
+      setLeaderboardRefreshKey((k) => k + 1);
+    });
+  };
+
   const updateSave = (updater: (prev: StealthSaveData) => StealthSaveData) => {
     setSaveData((prev) => {
       const next = updater(prev);
       saveStealthData(next);
+      syncToRemote(next);
       return next;
     });
   };
@@ -253,6 +316,40 @@ function GrinchyBobApp() {
     });
   };
 
+  const handleAuthSuccess = (nextProfile: PlayerProfile) => {
+    const merged = mergeSaveWithDefaults({
+      ...(nextProfile.save_data || {}),
+      coins: nextProfile.coins,
+      unlockedLevel: nextProfile.unlocked_level,
+      introSeen: false,
+    });
+    setProfile(nextProfile);
+    const seenHand = Boolean(nextProfile.hand_guide_seen);
+    setHandGuideSeen(seenHand);
+    setSaveData(merged);
+    saveStealthData(merged);
+    // Always display backstory on explicit Login / Sign Up (including after signing out & logging back in)
+    transitionToScreen('story', true);
+  };
+
+  const handleSignOut = () => {
+    void signOutPlayer();
+    setProfile(null);
+    setHandGuideSeen(false);
+    setJustUnlockedLevel(null);
+    setActiveLevelId(1);
+    const blank = createDefaultStealthSave();
+    setSaveData(blank);
+    saveStealthData(blank);
+    transitionToScreen('title', true);
+  };
+
+  const handleCompleteHandGuide = () => {
+    if (handGuideSeen) return;
+    setHandGuideSeen(true);
+    syncToRemote(saveData, true);
+  };
+
   return (
     <div className="heist-root">
       {corruptNotice && (
@@ -271,6 +368,9 @@ function GrinchyBobApp() {
 
         {screen === 'title' && (
           <TitleScreen
+            profile={profile}
+            authLoading={authLoading}
+            allowHandGuide={!handGuideSeen}
             muted={saveData.muted}
             musicEnabled={saveData.musicEnabled}
             equippedHat={saveData.equippedHat}
@@ -279,20 +379,21 @@ function GrinchyBobApp() {
             equippedBelt={saveData.equippedBelt}
             equippedAntlers={saveData.equippedAntlers}
             equippedCloak={saveData.equippedCloak}
+            onAuthSuccess={handleAuthSuccess}
+            onSignOut={handleSignOut}
+            onOpenLeaderboard={() => setShowLeaderboard(true)}
             onToggleMute={handleToggleSound}
             onToggleMusic={handleToggleSound}
             onPlay={() => {
-              if (!saveData.introSeen) {
-                transitionToScreen('story', true);
-              } else {
-                transitionToScreen('levels', true);
-              }
+              // Already logged-in players skip straight to the street without replaying backstory
+              transitionToScreen('levels', true);
             }}
           />
         )}
 
         {screen === 'story' && (
           <IntroStoryScreen
+            soundEnabled={saveData.musicEnabled && !saveData.muted}
             equippedHat={saveData.equippedHat}
             equippedScarf={saveData.equippedScarf}
             equippedVest={saveData.equippedVest}
@@ -309,9 +410,13 @@ function GrinchyBobApp() {
         {screen === 'levels' && (
           <CityStreetHub
             saveData={saveData}
+            playerName={profile?.grinch_name}
+            allowHandGuide={!handGuideSeen}
             justUnlockedLevel={justUnlockedLevel}
             onDismissUnlocked={() => setJustUnlockedLevel(null)}
             onBackTitle={() => transitionToScreen('title', true)}
+            onOpenLeaderboard={() => setShowLeaderboard(true)}
+            onSignOut={handleSignOut}
             onStartLevel={(lvlId) => {
               setJustUnlockedLevel(null);
               setActiveLevelId(lvlId);
@@ -331,8 +436,13 @@ function GrinchyBobApp() {
             key={activeLevel.id}
             level={activeLevel}
             saveData={saveData}
+            currentUserId={profile?.user_id ?? null}
+            allowHandGuide={!handGuideSeen}
+            leaderboardRefreshKey={leaderboardRefreshKey}
             onExitToLevels={() => transitionToScreen('levels', true)}
             hasNextLevel={activeLevel.id < 15}
+            onOpenLeaderboard={() => setShowLeaderboard(true)}
+            onCompleteHandGuide={handleCompleteHandGuide}
             onNextLevel={() => {
               if (activeLevel.id < 15) {
                 stealthAudio.playWhoosh();
@@ -343,6 +453,13 @@ function GrinchyBobApp() {
           />
         )}
       </div>
+
+      {showLeaderboard && (
+        <LeaderboardModal
+          currentUserId={profile?.user_id ?? null}
+          onClose={() => setShowLeaderboard(false)}
+        />
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { getLogicalViewport } from '../utils/orientation';
 
 /**
  * High-precision studio-lit polymer clay Christmas diorama matching the reference artwork:
@@ -81,8 +82,9 @@ export function ClayDioramaScene() {
     if (!ctx) return;
 
     const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const vp = getLogicalViewport();
+      canvas.width = canvas.clientWidth || vp.w;
+      canvas.height = canvas.clientHeight || vp.h;
     };
     resize();
     window.addEventListener('resize', resize);
