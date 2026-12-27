@@ -394,6 +394,7 @@ function GrinchyBobApp() {
         {screen === 'story' && (
           <IntroStoryScreen
             soundEnabled={saveData.musicEnabled && !saveData.muted}
+            onToggleSound={handleToggleSound}
             equippedHat={saveData.equippedHat}
             equippedScarf={saveData.equippedScarf}
             equippedVest={saveData.equippedVest}

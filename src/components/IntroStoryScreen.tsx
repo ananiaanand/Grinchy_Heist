@@ -6,6 +6,7 @@ import { ClayDioramaScene } from './ClayDioramaScene';
 
 interface IntroStoryScreenProps {
   soundEnabled?: boolean;
+  onToggleSound?: () => void;
   equippedHat: boolean;
   equippedScarf: boolean;
   equippedVest?: boolean;
@@ -377,6 +378,7 @@ function drawLittleBoyPortrait(ctx: CanvasRenderingContext2D, t: number) {
 
 export function IntroStoryScreen({
   soundEnabled = true,
+  onToggleSound,
   equippedHat,
   equippedScarf,
   equippedVest = false,
@@ -386,11 +388,11 @@ export function IntroStoryScreen({
   onFinishIntro,
 }: IntroStoryScreenProps) {
   const [beatIdx, setBeatIdx] = useState(0);
-  const [voiceOn, setVoiceOn] = useState(true);
   const [voicesLoaded, setVoicesLoaded] = useState(0);
   const portraitRef = useRef<HTMLCanvasElement | null>(null);
   const lastSpokenSignatureRef = useRef<string>('');
   const activeUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const speakTimerRef = useRef<number | null>(null);
   const beat = CONVERSATION_BEATS[beatIdx];
 
   useEffect(() => {
@@ -404,6 +406,10 @@ export function IntroStoryScreen({
   }, []);
 
   const stopSpeech = useCallback(() => {
+    if (speakTimerRef.current !== null) {
+      window.clearTimeout(speakTimerRef.current);
+      speakTimerRef.current = null;
+    }
     stealthAudio.setVoiceDucking(false);
     try {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -416,7 +422,7 @@ export function IntroStoryScreen({
 
   const speakBeat = useCallback(
     (targetBeat: ConversationBeat, forceReplay = false) => {
-      if (!soundEnabled || !voiceOn) {
+      if (!soundEnabled && !forceReplay) {
         stopSpeech();
         return;
       }
@@ -427,7 +433,12 @@ export function IntroStoryScreen({
         if (!forceReplay && lastSpokenSignatureRef.current === sig) return;
         lastSpokenSignatureRef.current = sig;
 
+        if (speakTimerRef.current !== null) {
+          window.clearTimeout(speakTimerRef.current);
+          speakTimerRef.current = null;
+        }
         window.speechSynthesis.cancel();
+
         const utter = new SpeechSynthesisUtterance(targetBeat.spokenText);
         const { voice, isChildVoice, isNeural } = pickCharacterVoice(voices, targetBeat.speaker);
         if (voice) {
@@ -462,12 +473,20 @@ export function IntroStoryScreen({
 
         activeUtteranceRef.current = utter;
         stealthAudio.setVoiceDucking(true);
-        window.speechSynthesis.speak(utter);
+        // Short delay after cancel() avoids Chrome/Edge dropping consecutive utterances
+        speakTimerRef.current = window.setTimeout(() => {
+          speakTimerRef.current = null;
+          try {
+            window.speechSynthesis.speak(utter);
+          } catch {
+            stealthAudio.setVoiceDucking(false);
+          }
+        }, 60);
       } catch {
         stealthAudio.setVoiceDucking(false);
       }
     },
-    [soundEnabled, voiceOn, stopSpeech]
+    [soundEnabled, stopSpeech]
   );
 
   // Switch background music to mysterious dark horror atmosphere during backstory
@@ -619,32 +638,28 @@ export function IntroStoryScreen({
           <div className="story-nav-btns">
             <button
               type="button"
+              data-sound-toggle="true"
               className="btn-skip-story"
               onClick={() => {
-                setVoiceOn(true);
-                speakBeat(beat, true);
+                const nextOn = !soundEnabled;
+                if (nextOn) {
+                  stealthAudio.sync(false, true);
+                  stealthAudio.setAtmosphereMode('mystery');
+                  stealthAudio.unlock();
+                  stealthAudio.playClick();
+                  lastSpokenSignatureRef.current = '';
+                  speakBeat(beat, true);
+                } else {
+                  lastSpokenSignatureRef.current = '';
+                  stopSpeech();
+                  stealthAudio.sync(true, false);
+                }
+                onToggleSound?.();
               }}
-              title="Read this scene aloud"
+              aria-label={soundEnabled ? 'Turn Sound Off' : 'Turn Sound On'}
             >
-              <Volume2 size={15} /> Read Aloud
-            </button>
-            <button
-              type="button"
-              className="btn-skip-story"
-              onClick={() => {
-                setVoiceOn((v) => {
-                  const next = !v;
-                  if (!next) {
-                    lastSpokenSignatureRef.current = '';
-                    stopSpeech();
-                  }
-                  return next;
-                });
-              }}
-              title="Toggle auto voice"
-            >
-              {voiceOn && soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
-              {voiceOn && soundEnabled ? 'Voice ON' : 'Voice OFF'}
+              {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+              {soundEnabled ? 'Sound: ON' : 'Sound: OFF'}
             </button>
             <button
               type="button"
